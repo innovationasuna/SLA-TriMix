@@ -1,0 +1,95 @@
+{
+ "sources": [
+  {
+   "name": "click_bell",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/click_bell/clean47_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/click_bell/clean47_qpos14"
+   ],
+   "frames": 8153,
+   "weight": 2.775064
+  },
+  {
+   "name": "drawer_open_place",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/drawer_open_place/clean60_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/drawer_open_place/clean60_qpos14"
+   ],
+   "frames": 22952,
+   "weight": 0.985757
+  },
+  {
+   "name": "handle_basket",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/handle_basket/clean59_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/handle_basket/clean59_qpos14"
+   ],
+   "frames": 19949,
+   "weight": 1.134147
+  },
+  {
+   "name": "item_assembly",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/item_assembly/clean49_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/item_assembly/clean49_qpos14"
+   ],
+   "frames": 26724,
+   "weight": 0.846621
+  },
+  {
+   "name": "items_handover",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/items_handover/clean60_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/items_handover/clean60_qpos14"
+   ],
+   "frames": 21865,
+   "weight": 1.034763
+  },
+  {
+   "name": "manipulate_pipette",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/manipulate_pipette/clean60_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/manipulate_pipette/clean60_qpos14"
+   ],
+   "frames": 24342,
+   "weight": 0.929468
+  },
+  {
+   "name": "mixer_operating",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/mixer_operating/clean60_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/mixer_operating/clean60_qpos14"
+   ],
+   "frames": 24192,
+   "weight": 0.935231
+  },
+  {
+   "name": "sample_loading",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/sample_loading/clean59_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/sample_loading/clean59_qpos14"
+   ],
+   "frames": 27065,
+   "weight": 0.835954
+  },
+  {
+   "name": "table_rearrangement",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/table_rearrangement/clean52_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/table_rearrangement/clean52_qpos14"
+   ],
+   "frames": 19354,
+   "weight": 1.169014
+  },
+  {
+   "name": "water_pouring",
+   "repo_id": "/workspace/robosyn/RoboSynChallenge/datasets/real/water_pouring/clean59_qpos14",
+   "datasets": [
+    "/workspace/robosyn/RoboSynChallenge/datasets/real/water_pouring/clean59_qpos14"
+   ],
+   "frames": 31655,
+   "weight": 0.71474
+  }
+ ],
+ "sampling": "task-balanced: weight = mean_frames / task_frames"
+}

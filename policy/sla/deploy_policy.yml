@@ -1,0 +1,111 @@
+# SLA Policy Evaluation Configuration
+# bash policy/sla/eval.sh <task_name> <setting> <gpu_id> [--key value ...]   (overrides any key below)
+
+# ------------------------------------------------------------------
+# Basic experiment configuration (Each policy must be retained.)
+# ------------------------------------------------------------------
+policy_name: sla
+task_name: null
+setting: null
+model_name: null
+seed: 0
+max_episodes: 20
+max_steps: 1000 # scripts/eval_policy.py uses the task's gym_config max_episode_steps; this is only its fallback.
+headless: false
+pytorch_device: cpu # this process only runs the simulator client side; the model runs in the SLA server
+filter_dataset_saving: true
+eval_video_log: true
+eval_video_obs_keys:
+  - cam_high
+  - cam_right_wrist
+  - cam_left_wrist
+eval_expert_check: true
+
+# ------------------------------------------------------------------
+# Policy-related parameters, used by get_model()
+# ------------------------------------------------------------------
+# Checkpoint: by default the task's entry in checkpoints.yml (config + <local_root>/<hf_subdir>).
+checkpoints_file: checkpoints.yml # relative to policy/sla
+checkpoint_path: null # override: a checkpoint step dir with params/ and assets/
+train_config_name: null # override: the SLA training config of that checkpoint
+prompt: null # override: language prompt (default: the training prompt of task_name, see deploy_policy.TASK_PROMPTS)
+
+# Actions of each inferred 50-step chunk executed per eval() call; the tasks in vertical_grasp_tasks, left_park_tasks
+# and place_shift_tasks execute per call those their step-wise assists can no longer change.
+# exec_steps: null uses task_exec_steps for the task (default_exec_steps for the others); a number applies to every task.
+exec_steps: null
+default_exec_steps: 10
+task_exec_steps: # chosen on the real robot ("Real_" prefix ignored)
+  click_bell: 25
+  item_assembly: 5
+  drawer_open_place: 15
+blend_window: null
+blend_decay: linear
+blend_prefix: 4
+# Without reset_model() between episodes, a call more than this many seconds after the previous one (or an env step
+# counter that went back) starts a new episode; null: only reset_model() / the env counter do.
+new_episode_gap_s: 30
+
+clip_joints: true
+joint_limits:
+  - [-2.618, 2.618]
+  - [0.0, 3.14]
+  - [-2.967, 0.0]
+  - [-1.745, 1.745]
+  - [-1.3, 1.3]
+  - [-2.988, 2.988]
+clip_gripper: true
+clip_gripper_state: true
+lock_left_arm_tasks:
+  - click_bell
+
+gripper_width_m: 0.1
+assist_joint_limits: null
+vertical_grasp_tasks:
+  manipulate_pipette: right
+vertical_grasp_shift_m:
+  manipulate_pipette: 0.005
+vertical_grasp:
+  lo_deg: 50.0
+  hi_deg: 70.0
+  rate_deg: 1.5
+  release_m: 0.05
+  fade_steps: 20
+left_park_tasks:
+  - manipulate_pipette
+left_park:
+  joints_deg: [-0.2, 47.9, -30.8, -95.0, 38.4, 97.8]
+  gripper: 0.4
+  up_m: 0.02
+  ramp_steps: 40
+  fade_steps: 10
+  max_steps: 500
+place_shift_tasks:
+  mixer_operating: {dx_m: 0.03, dz_m: 0.03}
+gripper_thresholds:
+  items_handover:
+    left: {close_below: 0.25, close_to: 0.10}
+    right: {close_below: 0.25, close_to: 0.10}
+  handle_basket:
+    right: {full_open_above: 0.60}
+  drawer_open_place:
+    left: {full_open_above: 0.60}
+  sample_loading:
+    left: {close_below: 0.25, close_to: 0.0}
+    right: {close_below: 0.25, close_to: 0.0}
+  manipulate_pipette:
+    right: {close_below: 0.45, close_to: 0.0}
+  mixer_operating:
+    right: {close_below: 0.80, close_to: 0.50}
+
+# SLA inference server (policy/sla/sla_server.py in the SLA venv).
+sla_python: null # default: $SLA_PYTHON, else policy/sla/.venv/bin/python
+server_mem_fraction: 0.5 # XLA_PYTHON_CLIENT_MEM_FRACTION of the server
+server_start_timeout_s: 1800 # model load + compilation
+server_infer_timeout_s: 60 # longest wait for one inference reply; then the server is stopped and eval() raises
+server_log_dir: null # default: eval_result/sla_server_logs (relative to the working directory)
+server_drop_env: # simulator-environment variables the server must not inherit (add LD_LIBRARY_PATH if the
+  # simulator environment points it at libraries that clash with the SLA venv)
+  - PYTHONPATH
+  - PYTHONHOME
+  - VIRTUAL_ENV

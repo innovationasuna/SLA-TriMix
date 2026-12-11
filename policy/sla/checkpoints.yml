@@ -1,0 +1,52 @@
+# Task -> SLA checkpoint used for evaluation. Switching weights only changes this file.
+#
+#   config:     training config the checkpoint was trained with (model, transforms and normalization asset are
+#               rebuilt from it; see sla_inference.py)
+#   hf_subdir:  directory in the Hugging Face repo that holds the checkpoint step: params/ and assets/
+#   hf_repo / hf_revision (optional per task): override the defaults below
+#   default: used for a task without its own entry (task names are matched in lower case without "Real_")
+#
+# download_checkpoints.py fetches every task's hf_subdir into <local_root>/<hf_subdir>; deploy_policy.py loads
+# <local_root>/<hf_subdir> for the evaluated task (checkpoint_path in deploy_policy.yml overrides it).
+
+hf_repo: innovationasuna/robosynchallenge-final-checkpoint
+hf_revision: main
+local_root: checkpoints # relative to policy/sla unless absolute
+
+# The Hugging Face repository has one directory per task (params/ and assets/ of that task's checkpoint). Tasks that
+# use the same model have identical directories.
+#   sla_robosynchallenge_real10: one model trained on the real data of all ten tasks
+#   sla_robosynchallenge_real_<task>: that model fine-tuned on the task's own real data
+default: # a task without an entry below
+  config: sla_robosynchallenge_real10
+  hf_subdir: table_rearrangement
+
+tasks:
+  click_bell:
+    config: sla_robosynchallenge_real10
+    hf_subdir: click_bell
+  drawer_open_place:
+    config: sla_robosynchallenge_real10
+    hf_subdir: drawer_open_place
+  handle_basket:
+    config: sla_robosynchallenge_real10
+    hf_subdir: handle_basket
+  item_assembly:
+    config: sla_robosynchallenge_real_item_assembly
+    hf_subdir: item_assembly
+  items_handover:
+    config: sla_robosynchallenge_real10
+    hf_subdir: items_handover
+  manipulate_pipette:
+    config: sla_robosynchallenge_real_manipulate_pipette
+    hf_subdir: manipulate_pipette
+  mixer_operating:
+    config: sla_robosynchallenge_real_mixer_operating
+    hf_subdir: mixer_operating
+  sample_loading:
+    config: sla_robosynchallenge_real10
+    hf_subdir: sample_loading
+  table_rearrangement:
+    config: sla_robosynchallenge_real10
+    hf_subdir: table_rearrangement
+  # water_pouring is evaluated with policy/pi05 (see policy/pi05/README.md); its weights are in water_pouring/.
