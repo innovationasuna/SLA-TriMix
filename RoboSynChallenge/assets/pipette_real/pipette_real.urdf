@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="pipette_real">
+  <link name="root">
+    <inertial>
+      <origin xyz="-0.01911147947 0.000522087359 2.372115602e-13" rpy="0 0 0" />
+      <mass value="0.09" />
+      <inertia ixx="1.80164261683e-05" ixy="-2.36657763357e-06" ixz="1.72125668819e-15" iyy="0.000125325041837" iyz="-7.33384940774e-17" izz="0.000129693095937" />
+    </inertial>
+    <visual name="body">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/body.obj" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision name="body_convex_parts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/body_acd.obj" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="pipette_button_link">
+    <inertial>
+      <origin xyz="0.02573267427 -2.78868052e-19 -6.971701301e-20" rpy="0 0 0" />
+      <mass value="0.003" />
+      <inertia ixx="1.0332109891e-07" ixy="-6.12958341194e-25" ixz="-5.38201556096e-24" iyy="9.13416485738e-07" iyz="5.83255428345e-41" izz="9.13416485738e-07" />
+    </inertial>
+    <visual name="button">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/button.obj" scale="1 1 1" />
+      </geometry>
+    </visual>
+    <collision name="button_convex_parts">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/button_acd.obj" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="PrismaticJoint" type="prismatic">
+    <origin xyz="0.035 0 0" rpy="0 0 0" />
+    <parent link="root" />
+    <child link="pipette_button_link" />
+    <axis xyz="1 0 0" />
+    <limit lower="-0.0135" upper="0.0" effort="200.0" velocity="2.0" />
+  </joint>
+</robot>

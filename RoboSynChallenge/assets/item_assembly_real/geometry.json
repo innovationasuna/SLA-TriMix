@@ -1,0 +1,166 @@
+{
+ "units": "m",
+ "frame": "origin at the cap face centre, +x through the cap nozzle (both tubes)",
+ "source": "photo reconstruction work/blender_models_r2/item_assembly (iLOK 40 g cartridge) stretched and scaled to the real demo tubes measured on clean49 cam_high frame 0 (work/item_assembly_impl/retarget/dims); cap and cap nozzle exterior remodelled after the real wrist views (work/blender_models_r4/ia_cap: domed shoulder, vertical ribs, nozzle neck with a root step and a lip); bore, body and tail unchanged",
+ "cap_nozzle": {
+  "x": [
+   0.0,
+   0.012
+  ],
+  "outer_d": 0.0108,
+  "root_step": {
+   "x": [
+    0.0,
+    0.0025
+   ],
+   "outer_d": 0.015
+  },
+  "lip_outer_d": 0.0127
+ },
+ "cap": {
+  "x": [
+   -0.031,
+   0.0
+  ],
+  "outer_d": 0.0545
+ },
+ "body": {
+  "x": [
+   -0.2315,
+   -0.031
+  ],
+  "outer_d": 0.0405
+ },
+ "tail": {
+  "x": [
+   -0.2505,
+   -0.2315
+  ],
+  "outer_d_tip": 0.0032,
+  "outer_d": 0.0055,
+  "taper": "from 3.2 mm at the tip to 5.3-5.5 mm at x -0.2375 (the photo tail scaled), then the shoulder",
+  "shoulder_d": 0.0077,
+  "shoulder_x": [
+   -0.2375,
+   -0.2315
+  ]
+ },
+ "female_mouth_x": 0.012,
+ "female_bore_d": 0.008,
+ "female_bore_depth": 0.016,
+ "female_funnel": {
+  "mouth_d": 0.01,
+  "depth": 0.003
+ },
+ "male_tip_x": -0.2505,
+ "male_d": 0.0055,
+ "target_insertion": 0.01,
+ "outer_profile": [
+  [
+   -0.2505,
+   0.0
+  ],
+  [
+   -0.2505,
+   0.0016
+  ],
+  [
+   -0.248,
+   0.00275
+  ],
+  [
+   -0.2375,
+   0.00275
+  ],
+  [
+   -0.2375,
+   0.00385
+  ],
+  [
+   -0.2315,
+   0.00385
+  ],
+  [
+   -0.2315,
+   0.019
+  ],
+  [
+   -0.229,
+   0.02025
+  ],
+  [
+   -0.0315,
+   0.02025
+  ],
+  [
+   -0.0315,
+   0.024
+  ],
+  [
+   -0.03,
+   0.0268
+  ],
+  [
+   -0.028,
+   0.02725
+  ],
+  [
+   -0.006,
+   0.02725
+  ],
+  [
+   -0.004,
+   0.025
+  ],
+  [
+   -0.002,
+   0.021
+  ],
+  [
+   -0.0005,
+   0.0146
+  ],
+  [
+   0.0,
+   0.0075
+  ],
+  [
+   0.0025,
+   0.0075
+  ],
+  [
+   0.003,
+   0.0054
+  ],
+  [
+   0.009,
+   0.0054
+  ],
+  [
+   0.012,
+   0.0064
+  ],
+  [
+   0.012,
+   0.0
+  ]
+ ],
+ "bounds": [
+  [
+   -0.25049999356269836,
+   -0.027249999344348907,
+   -0.027249999344348907
+  ],
+  [
+   0.012000000104308128,
+   0.027249999344348907,
+   0.027249999344348907
+  ]
+ ],
+ "volume_m3": 0.00014441124879568904,
+ "faces": 22912,
+ "male_taper": {
+  "tip_d": 0.0032,
+  "d_at_10mm": 0.0053
+ }
+}

@@ -1,0 +1,4 @@
+newmtl switch_mark
+Kd 0.75 0.08 0.06
+Ks 0.05 0.05 0.05
+Ns 20

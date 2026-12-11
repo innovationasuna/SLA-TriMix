@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="button">
+  <link name="button_base">
+    <inertial>
+      <origin xyz="-1.05887780574e-19 -2.76133504351e-20 0.0109796581093" rpy="0 0 0" />
+      <mass value="0.05" />
+      <inertia ixx="1.24558055163e-05" ixy="1.73763203355e-22" ixz="-6.614100154e-23" iyy="1.24558055163e-05" iyz="-3.43719979944e-23" izz="2.03974092182e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="Visual/button_base.obj" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="Collision/button_base.stl" />
+      </geometry>
+    </collision>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="Collision/button_base_shell.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="button_cover">
+    <inertial>
+      <origin xyz="-6.07950131239e-19 1.14974421009e-18 0.0298242192103" rpy="0 0 0" />
+      <mass value="0.004" />
+      <inertia ixx="1.14934239975e-07" ixy="1.78131099781e-23" ixz="7.22734394732e-24" iyy="1.14934239975e-07" iyz="1.50834293025e-23" izz="1.25063715521e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="Visual/button_cover.obj" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="Collision/button_cover.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="press" type="prismatic">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="button_base" />
+    <child link="button_cover" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.005" upper="0.0" effort="1" velocity="1" />
+  </joint>
+</robot>

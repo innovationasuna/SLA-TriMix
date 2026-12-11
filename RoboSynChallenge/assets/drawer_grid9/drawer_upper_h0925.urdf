@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Codex's real-like handle (work/blender_models_r4/drawer_handle) with the posts lengthened to 3.0 cm out of the panel (work/drawer_impl/retarget/tools/adapt_codex_handle.py): the official cabinet's top and side walls stand 1 cm in front of the recessed drawer panel, so the beam is 2.0 cm in front of the cabinet -->
+<robot name="SlidingBoxDrawer">
+  <link name="outer_box">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="OuterBox.dae" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="OuterBoxACD.obj" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.5" />
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.0" />
+      <inertia ixx="0.00443333156" ixy="0.0" ixz="0.0" iyy="0.00443333156" iyz="0.0" izz="0.0072" />
+    </inertial>
+  </link>
+  <link name="inner_box">
+    <visual>
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="InnerBox_h0925.dae" />
+      </geometry>
+    </visual>
+    <collision name="handle_beam">
+      <origin rpy="0 0 0" xyz="0.121500000 0.000000000 0.050000000" />
+      <geometry>
+        <box size="0.003000000 0.114000000 0.022857143" />
+      </geometry>
+    </collision>
+    <collision name="handle_post_a">
+      <origin rpy="0 0 0" xyz="0.104900000 0.045200000 0.050000000" />
+      <geometry>
+        <box size="0.030200000 0.023600000 0.022857143" />
+      </geometry>
+    </collision>
+    <collision name="handle_post_b">
+      <origin rpy="0 0 0" xyz="0.104900000 -0.045200000 0.050000000" />
+      <geometry>
+        <box size="0.030200000 0.023600000 0.022857143" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_00">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_00.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_01">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_01.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_02">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_02.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_03">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_03.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_04">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_04.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_05">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_05.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_06">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_06.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_07">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_07.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_08">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_08.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_09">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_09.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_10">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_10.obj" />
+      </geometry>
+    </collision>
+    <collision name="inner_hull_11">
+      <origin rpy="0 0 0" xyz="0 0 0" />
+      <geometry>
+        <mesh filename="inner_hull_11.obj" />
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="0.2" />
+      <origin rpy="0 0 0" xyz="0.0 0.0 0.0" />
+      <inertia ixx="0.00443333156" ixy="0.0" ixz="0.0" iyy="0.00443333156" iyz="0.0" izz="0.0072" />
+    </inertial>
+  </link>
+  <link name="handle_xpos" />
+  <joint name="slide_rails" type="prismatic">
+    <origin rpy="0 0 0" xyz="0.0 0 0.0" />
+    <parent link="outer_box" />
+    <child link="inner_box" />
+    <axis xyz="1 0 0" />
+    <limit effort="25.0" acceleration="5.0" lower="0.0" upper="0.10" velocity="1.0" />
+  </joint>
+  <joint name="fixed_handle" type="fixed">
+    <origin rpy="0 -1.5707963267 0" xyz="0.12150 0 0.050000000" />
+    <parent link="inner_box" />
+    <child link="handle_xpos" />
+    <axis xyz="1 0 0" />
+  </joint>
+</robot>

@@ -1,0 +1,1849 @@
+{
+ "id": "TableRearrangement",
+ "max_episodes": 100,
+ "max_episode_steps": 1000,
+ "env": {
+  "sim_steps_per_control": 10,
+  "events": {
+   "random_light": {
+    "func": "randomize_light",
+    "mode": "interval",
+    "interval_step": 10,
+    "params": {
+     "entity_cfg": {
+      "uid": "light_0"
+     },
+     "position_range": [
+      [
+       -1.0,
+       -1.0,
+       1.5
+      ],
+      [
+       1.5,
+       1.0,
+       2.6
+      ]
+     ],
+     "color_range": [
+      [
+       0.6,
+       0.6,
+       0.6
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "intensity_range": [
+      5.0,
+      40.0
+     ]
+    }
+   },
+   "random_light_1": {
+    "func": "randomize_light",
+    "mode": "interval",
+    "interval_step": 10,
+    "params": {
+     "entity_cfg": {
+      "uid": "light_1"
+     },
+     "position_range": [
+      [
+       -1.0,
+       -1.0,
+       1.5
+      ],
+      [
+       1.5,
+       1.0,
+       2.6
+      ]
+     ],
+     "color_range": [
+      [
+       0.6,
+       0.6,
+       0.6
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "intensity_range": [
+      1.0,
+      6.0
+     ]
+    }
+   },
+   "random_light_at_reset": {
+    "func": "randomize_light",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "light_0"
+     },
+     "position_range": [
+      [
+       -1.0,
+       -1.0,
+       1.5
+      ],
+      [
+       1.5,
+       1.0,
+       2.6
+      ]
+     ],
+     "color_range": [
+      [
+       0.6,
+       0.6,
+       0.6
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "intensity_range": [
+      5.0,
+      40.0
+     ]
+    }
+   },
+   "random_light_1_at_reset": {
+    "func": "randomize_light",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "light_1"
+     },
+     "position_range": [
+      [
+       -1.0,
+       -1.0,
+       1.5
+      ],
+      [
+       1.5,
+       1.0,
+       2.6
+      ]
+     ],
+     "color_range": [
+      [
+       0.6,
+       0.6,
+       0.6
+      ],
+      [
+       1,
+       1,
+       1
+      ]
+     ],
+     "intensity_range": [
+      1.0,
+      6.0
+     ]
+    }
+   },
+   "random_camera_high_intrinsics": {
+    "func": "randomize_camera_intrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_high"
+     },
+     "focal_x_range": [
+      -20,
+      20
+     ],
+     "focal_y_range": [
+      -20,
+      20
+     ]
+    }
+   },
+   "random_camera_high_extrinsics": {
+    "func": "randomize_camera_extrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_high"
+     },
+     "eye_range": [
+      [
+       -0.02,
+       -0.02,
+       -0.05
+      ],
+      [
+       0.02,
+       0.02,
+       0.05
+      ]
+     ],
+     "target_range": [
+      [
+       -0.02,
+       -0.02,
+       0.0
+      ],
+      [
+       0.02,
+       0.02,
+       0.0
+      ]
+     ],
+     "up_range": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       0.0,
+       0.0,
+       0.0
+      ]
+     ]
+    }
+   },
+   "random_camera_left_wrist_intrinsics": {
+    "func": "randomize_camera_intrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_left_wrist"
+     },
+     "focal_x_range": [
+      -10,
+      30
+     ],
+     "focal_y_range": [
+      -10,
+      30
+     ]
+    }
+   },
+   "random_camera_left_wrist_extrinsics": {
+    "func": "randomize_camera_extrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_left_wrist"
+     },
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   },
+   "random_camera_right_wrist_intrinsics": {
+    "func": "randomize_camera_intrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_right_wrist"
+     },
+     "focal_x_range": [
+      -10,
+      30
+     ],
+     "focal_y_range": [
+      -10,
+      30
+     ]
+    }
+   },
+   "random_camera_right_wrist_extrinsics": {
+    "func": "randomize_camera_extrinsics",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "cam_right_wrist"
+     },
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   },
+   "random_robot_qpos": {
+    "func": "randomize_robot_qpos_uniform",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "CobotMagic"
+     },
+     "mean": [
+      0.04,
+      0.004,
+      0.004,
+      0.011,
+      -0.38,
+      -0.334,
+      -0.096,
+      -0.078,
+      0.448,
+      0.406,
+      0.147,
+      0.11
+     ],
+     "half": [
+      0.098,
+      0.106,
+      0.004,
+      0.02,
+      0.118,
+      0.124,
+      0.126,
+      0.154,
+      0.152,
+      0.18,
+      0.174,
+      0.204
+     ],
+     "joint_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    }
+   },
+   "start_zero": {
+    "func": "tr_start_zero",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "CobotMagic"
+     },
+     "zero_noise": 0.02
+    }
+   },
+   "random_fork_material": {
+    "func": "randomize_visual_material_modes",
+    "mode": "interval",
+    "params": {
+     "entity_cfg": {
+      "uid": "fork",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "gray_range": [
+        0.3,
+        0.85
+       ],
+       "metallic_range": [
+        0.8,
+        1.0
+       ],
+       "roughness_range": [
+        0.1,
+        0.6
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "interval_step": 10
+   },
+   "random_fork_material_at_reset": {
+    "func": "randomize_visual_material_modes",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "fork",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "gray_range": [
+        0.3,
+        0.85
+       ],
+       "metallic_range": [
+        0.8,
+        1.0
+       ],
+       "roughness_range": [
+        0.1,
+        0.6
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "random_spoon_material": {
+    "func": "randomize_visual_material_modes",
+    "mode": "interval",
+    "params": {
+     "entity_cfg": {
+      "uid": "spoon",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "gray_range": [
+        0.3,
+        0.85
+       ],
+       "metallic_range": [
+        0.8,
+        1.0
+       ],
+       "roughness_range": [
+        0.1,
+        0.6
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "interval_step": 10
+   },
+   "random_spoon_material_at_reset": {
+    "func": "randomize_visual_material_modes",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "spoon",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "gray_range": [
+        0.3,
+        0.85
+       ],
+       "metallic_range": [
+        0.8,
+        1.0
+       ],
+       "roughness_range": [
+        0.1,
+        0.6
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "random_plate_material": {
+    "func": "randomize_visual_material_modes",
+    "mode": "interval",
+    "params": {
+     "entity_cfg": {
+      "uid": "plate",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.7,
+         0.7,
+         0.7
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "interval_step": 10
+   },
+   "random_plate_material_at_reset": {
+    "func": "randomize_visual_material_modes",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "plate",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.5,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.7,
+         0.7,
+         0.7
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "prob": 0.5,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "random_material": {
+    "func": "randomize_visual_material_modes",
+    "mode": "interval",
+    "params": {
+     "entity_cfg": {
+      "uid": "table"
+     },
+     "modes": [
+      {
+       "prob": 0.4,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.75,
+         0.75,
+         0.75
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ],
+       "roughness_range": [
+        0.8,
+        1.0
+       ]
+      },
+      {
+       "prob": 0.2,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.6,
+         0.6,
+         0.6
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "prob": 0.4,
+       "p_library": 1.0,
+       "texture_path": "assets/background_texture/100"
+      }
+     ]
+    },
+    "interval_step": 10
+   },
+   "random_material_at_reset": {
+    "func": "randomize_visual_material_modes",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "table"
+     },
+     "modes": [
+      {
+       "prob": 0.4,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.75,
+         0.75,
+         0.75
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ],
+       "roughness_range": [
+        0.8,
+        1.0
+       ]
+      },
+      {
+       "prob": 0.2,
+       "p_solid": 1.0,
+       "base_color_range": [
+        [
+         0.6,
+         0.6,
+         0.6
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      },
+      {
+       "prob": 0.4,
+       "p_library": 1.0,
+       "texture_path": "assets/background_texture/100"
+      }
+     ]
+    }
+   },
+   "random_robot_material": {
+    "func": "randomize_visual_material_modes",
+    "mode": "interval",
+    "params": {
+     "entity_cfg": {
+      "uid": "CobotMagic",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.7,
+       "p_original": 1.0
+      },
+      {
+       "prob": 0.3,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    },
+    "interval_step": 10
+   },
+   "random_robot_material_at_reset": {
+    "func": "randomize_visual_material_modes",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "CobotMagic",
+      "link_names": [
+       ".*"
+      ]
+     },
+     "modes": [
+      {
+       "prob": 0.7,
+       "p_original": 1.0
+      },
+      {
+       "prob": 0.3,
+       "p_solid": 0.5,
+       "p_library": 0.5,
+       "texture_path": "assets/background_texture/100",
+       "base_color_range": [
+        [
+         0.2,
+         0.2,
+         0.2
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "random_plane_material": {
+    "func": "randomize_visual_material",
+    "mode": "interval",
+    "interval_step": 10,
+    "params": {
+     "entity_cfg": {
+      "uid": "default_plane"
+     },
+     "random_texture_prob": 0.5,
+     "texture_path": "assets/background_texture/100",
+     "base_color_range": [
+      [
+       0.2,
+       0.2,
+       0.2
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ]
+    }
+   },
+   "random_plane_material_at_reset": {
+    "func": "randomize_visual_material",
+    "mode": "reset",
+    "params": {
+     "entity_cfg": {
+      "uid": "default_plane"
+     },
+     "random_texture_prob": 0.5,
+     "texture_path": "assets/background_texture/100",
+     "base_color_range": [
+      [
+       0.2,
+       0.2,
+       0.2
+      ],
+      [
+       1.0,
+       1.0,
+       1.0
+      ]
+     ]
+    }
+   },
+   "init_table_layout": {
+    "func": "place_table_grid9",
+    "mode": "reset",
+    "params": {
+     "region_file": "configs/table_rearrangement/grid9/region.json",
+     "scale_range": [
+      0.9,
+      1.1
+     ],
+     "yaw": 45.0,
+     "clear": 0.03,
+     "sep": 0.25,
+     "center_clear": 0.05,
+     "seg_clear": 0.01,
+     "plate_z_scale": 0.444,
+     "extra_prob": 0.0,
+     "flip_prob": 0.5
+    }
+   },
+   "random_distractors": {
+    "func": "place_distractors_for_task",
+    "mode": "reset",
+    "params": {
+     "entity_cfgs": [
+      {
+       "uid": "distractor_0"
+      }
+     ],
+     "library_index_path": "../asset_libs/distractor_lib/ASSET_INDEX.json",
+     "exclude_items": [
+      "emb__CoffeeCup_holder",
+      "emb__plate_4",
+      "emb__standard_fork_a_rescale",
+      "emb__standard_fork_b_rescale",
+      "emb__standard_fork_scale",
+      "emb__standard_spone6_center",
+      "emb__standard_spone6_translate",
+      "emb__standard_spoon_a_rescale",
+      "emb__standard_spoon_b_rescale",
+      "emb__standard_spoon_c_rescale",
+      "emb__standard_spoon_d_rescale",
+      "ov__bowl__004",
+      "ov__plate__003",
+      "ov__plate__004",
+      "ov__plate__007",
+      "ov__plate__009",
+      "ov__pot__008",
+      "ov__spoon__011",
+      "ov__spoon__020",
+      "rt__003_plate__base0",
+      "rt__019_coaster__base0",
+      "rt__033_fork__base0",
+      "rt__034_knife__base0",
+      "rt__053_teanet__base4",
+      "rt__053_teanet__base6",
+      "rt__053_teanet__base7",
+      "sr__kitchenware_fork_a01",
+      "sr__kitchenware_spoon_b01"
+     ],
+     "pool_size": 80,
+     "pool_seed": null,
+     "hide_position": [
+      0.0,
+      0.0,
+      -10.0
+     ],
+     "count": {
+      "bins": [
+       [
+        0,
+        0
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        8,
+        10
+       ]
+      ],
+      "weights": [
+       0.15,
+       0.35,
+       0.3,
+       0.2
+      ]
+     },
+     "task_uids": [
+      "fork",
+      "fork_extra",
+      "plate",
+      "spoon",
+      "spoon_extra"
+     ],
+     "table_uid": "table",
+     "table_z": 0.825,
+     "region": [
+      [
+       0.245,
+       -0.48
+      ],
+      [
+       1.205,
+       0.48
+      ]
+     ],
+     "footprint_inside_region": true,
+     "clear_obj": 0.03,
+     "max_tries": 600,
+     "clear_path": 0.04,
+     "path_z_margin": 0.02,
+     "min_gap": 0.02,
+     "z_rotation_range": [
+      -180.0,
+      180.0
+     ],
+     "visible_cameras": [
+      {
+       "eye": [
+        0.257046,
+        0.049382,
+        1.459689
+       ],
+       "target": [
+        0.599275,
+        0.044517,
+        0.520085
+       ],
+       "up": [
+        0.939547,
+        -0.010356,
+        0.342262
+       ],
+       "intr": [
+        606.315186,
+        606.100952,
+        320.549316,
+        245.877106
+       ],
+       "margin": 8
+      }
+     ],
+     "height_limits": [
+      {
+       "region": [
+        [
+         0.19,
+         0.235
+        ],
+        [
+         0.285,
+         0.365
+        ]
+       ],
+       "max_h": 0.0
+      },
+      {
+       "region": [
+        [
+         0.19,
+         -0.365
+        ],
+        [
+         0.285,
+         -0.235
+        ]
+       ],
+       "max_h": 0.0
+      },
+      {
+       "region": [
+        [
+         0.28,
+         0.18
+        ],
+        [
+         0.44,
+         0.4
+        ]
+       ],
+       "max_h": 0.15
+      },
+      {
+       "region": [
+        [
+         0.28,
+         -0.4
+        ],
+        [
+         0.44,
+         -0.18
+        ]
+       ],
+       "max_h": 0.15
+      }
+     ],
+     "settle_steps": 20,
+     "settle_max_rot_deg": 1.0,
+     "settle_max_move": 0.002,
+     "settle_retries": 3,
+     "physics_update_step": 1,
+     "fail_if_moved": {
+      "xy": 0.02,
+      "dz": 0.02,
+      "tilt_deg": 15.0
+     },
+     "clear_by_uid": {
+      "plate": 0.05
+     }
+    }
+   },
+   "prepare_extra_attr": {
+    "func": "prepare_extra_attr",
+    "mode": "reset",
+    "params": {
+     "attrs": [
+      {
+       "name": "object_lengths",
+       "mode": "callable",
+       "entity_uids": "all_objects",
+       "func_name": "compute_object_length",
+       "func_kwargs": {
+        "is_svd_frame": true,
+        "sample_points": 5000
+       }
+      },
+      {
+       "name": "grasp_pose_object",
+       "mode": "static",
+       "entity_uids": [
+        "fork",
+        "spoon"
+       ],
+       "value": [
+        [
+         [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          -1.0,
+          0.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          -1.0,
+          0.0
+         ],
+         [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   },
+   "register_info_to_env": {
+    "func": "register_info_to_env",
+    "mode": "reset",
+    "params": {
+     "registry": [
+      {
+       "entity_cfg": {
+        "uid": "plate"
+       },
+       "pose_register_params": {
+        "compute_relative": false,
+        "compute_pose_object_to_arena": true,
+        "to_matrix": true
+       }
+      },
+      {
+       "entity_cfg": {
+        "uid": "fork"
+       },
+       "pose_register_params": {
+        "compute_relative": false,
+        "compute_pose_object_to_arena": true,
+        "to_matrix": true
+       }
+      },
+      {
+       "entity_cfg": {
+        "uid": "spoon"
+       },
+       "pose_register_params": {
+        "compute_relative": false,
+        "compute_pose_object_to_arena": true,
+        "to_matrix": true
+       }
+      },
+      {
+       "entity_cfg": {
+        "uid": "CobotMagic",
+        "control_parts": [
+         "left_arm"
+        ]
+       },
+       "attrs": [
+        "left_arm_base_pose"
+       ],
+       "pose_register_params": {
+        "compute_relative": "spoon",
+        "compute_pose_object_to_arena": false,
+        "to_matrix": true
+       },
+       "prefix": false
+      },
+      {
+       "entity_cfg": {
+        "uid": "CobotMagic",
+        "control_parts": [
+         "right_arm"
+        ]
+       },
+       "attrs": [
+        "right_arm_base_pose"
+       ],
+       "pose_register_params": {
+        "compute_relative": "fork",
+        "compute_pose_object_to_arena": false,
+        "to_matrix": true
+       },
+       "prefix": false
+      }
+     ],
+     "registration": "affordance_datas",
+     "sim_update": true
+    }
+   }
+  },
+  "observations": {
+   "gripper_both_fingers": {
+    "func": "symmetric_gripper_qpos",
+    "mode": "modify",
+    "name": "robot/qpos",
+    "params": {
+     "joint_ids": [
+      6,
+      13
+     ]
+    }
+   },
+   "norm_robot_eef_joint": {
+    "func": "normalize_robot_joint_data",
+    "mode": "modify",
+    "name": "robot/qpos",
+    "params": {
+     "joint_ids": [
+      6,
+      13
+     ]
+    }
+   }
+  },
+  "dataset": {
+   "lerobot": {
+    "func": "LeRobotRecorder",
+    "mode": "save",
+    "params": {
+     "save_path": "lerobot_dataset/table_rearrangement_grid9/",
+     "robot_meta": {
+      "robot_type": "CobotMagic",
+      "control_freq": 10,
+      "arm_dofs": 12,
+      "control_parts": [
+       "left_arm",
+       "left_eef",
+       "right_arm",
+       "right_eef"
+      ]
+     },
+     "instruction": {
+      "lang": "Pick the fork and the spoon, place them next to the plate."
+     },
+     "extra": {
+      "scene_type": "Sim",
+      "task_description": "table_rearrangement",
+      "data_type": "sim"
+     },
+     "use_videos": true
+    }
+   }
+  },
+  "normalized_eef_action": true,
+  "control_parts": [
+   "left_arm",
+   "left_eef",
+   "right_arm",
+   "right_eef"
+  ]
+ },
+ "robot": {
+  "uid": "CobotMagic",
+  "robot_type": "CobotMagic",
+  "init_pos": [
+   0.0,
+   0.0,
+   0.835
+  ],
+  "init_qpos": [
+   0.04,
+   0.004,
+   0.004,
+   0.011,
+   -0.38,
+   -0.334,
+   -0.096,
+   -0.078,
+   0.448,
+   0.406,
+   0.147,
+   0.11,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "sensor": [
+  {
+   "sensor_type": "Camera",
+   "uid": "cam_high",
+   "width": 640,
+   "height": 480,
+   "enable_mask": false,
+   "intrinsics": [
+    606.315186,
+    606.100952,
+    320.549316,
+    245.877106
+   ],
+   "extrinsics": {
+    "eye": [
+     0.257046,
+     0.049382,
+     1.459689
+    ],
+    "target": [
+     0.599275,
+     0.044517,
+     0.520085
+    ],
+    "up": [
+     0.939547,
+     -0.010356,
+     0.342262
+    ]
+   }
+  },
+  {
+   "sensor_type": "Camera",
+   "uid": "cam_right_wrist",
+   "width": 640,
+   "height": 480,
+   "enable_mask": false,
+   "intrinsics": [
+    603.117004394531,
+    602.418640136719,
+    326.727478027344,
+    251.933990478516
+   ],
+   "extrinsics": {
+    "parent": "right_link6",
+    "pos": [
+     -0.0758,
+     0.0097,
+     0.0339
+    ],
+    "quat": [
+     0.11256,
+     0.68549,
+     -0.70524,
+     -0.14167
+    ]
+   }
+  },
+  {
+   "sensor_type": "Camera",
+   "uid": "cam_left_wrist",
+   "width": 640,
+   "height": 480,
+   "enable_mask": false,
+   "intrinsics": [
+    603.117004394531,
+    602.418640136719,
+    326.727478027344,
+    251.933990478516
+   ],
+   "extrinsics": {
+    "parent": "left_link6",
+    "pos": [
+     -0.0758,
+     0.0097,
+     0.0339
+    ],
+    "quat": [
+     0.11256,
+     0.68549,
+     -0.70524,
+     -0.14167
+    ]
+   }
+  }
+ ],
+ "light": {
+  "direct": [
+   {
+    "uid": "light_0",
+    "light_type": "point",
+    "color": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "intensity": 5.0,
+    "init_pos": [
+     0.8,
+     0.0,
+     2.0
+    ],
+    "radius": 20.0
+   },
+   {
+    "uid": "light_1",
+    "light_type": "point",
+    "color": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "intensity": 3.0,
+    "init_pos": [
+     0.0,
+     0.8,
+     2.0
+    ],
+    "radius": 20.0
+   }
+  ]
+ },
+ "background": [
+  {
+   "uid": "table",
+   "shape": {
+    "shape_type": "Cube",
+    "size": [
+     1.0,
+     1.0,
+     0.1
+    ],
+    "visual_material": {
+     "uid": "white_table_mat",
+     "base_color": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "metallic": 0.0,
+     "roughness": 1.0
+    }
+   },
+   "attrs": {
+    "mass": 10.0,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.01
+   },
+   "body_scale": [
+    1,
+    1,
+    1
+   ],
+   "body_type": "kinematic",
+   "init_pos": [
+    0.725,
+    0.0,
+    0.775
+   ],
+   "init_rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "uid": "green_back_wall",
+   "shape": {
+    "shape_type": "Cube",
+    "size": [
+     0.04,
+     2.2,
+     1.6
+    ],
+    "visual_material": {
+     "uid": "real_green_wall_mat",
+     "base_color": [
+      0.0,
+      0.48,
+      0.16,
+      1.0
+     ],
+     "metallic": 0.0,
+     "roughness": 1.0
+    }
+   },
+   "attrs": {
+    "mass": 10.0,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.01
+   },
+   "body_scale": [
+    1,
+    1,
+    1
+   ],
+   "body_type": "kinematic",
+   "init_pos": [
+    1.18,
+    0.0,
+    0.8
+   ],
+   "init_rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "uid": "green_left_wall",
+   "shape": {
+    "shape_type": "Cube",
+    "size": [
+     0.9,
+     0.04,
+     1.6
+    ],
+    "visual_material": {
+     "uid": "real_green_wall_mat",
+     "base_color": [
+      0.0,
+      0.48,
+      0.16,
+      1.0
+     ],
+     "metallic": 0.0,
+     "roughness": 1.0
+    }
+   },
+   "attrs": {
+    "mass": 10.0,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.01
+   },
+   "body_scale": [
+    1,
+    1,
+    1
+   ],
+   "body_type": "kinematic",
+   "init_pos": [
+    0.74,
+    1.0,
+    0.8
+   ],
+   "init_rot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "uid": "green_right_wall",
+   "shape": {
+    "shape_type": "Cube",
+    "size": [
+     0.9,
+     0.04,
+     1.6
+    ],
+    "visual_material": {
+     "uid": "real_green_wall_mat",
+     "base_color": [
+      0.0,
+      0.48,
+      0.16,
+      1.0
+     ],
+     "metallic": 0.0,
+     "roughness": 1.0
+    }
+   },
+   "attrs": {
+    "mass": 10.0,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.01
+   },
+   "body_scale": [
+    1,
+    1,
+    1
+   ],
+   "body_type": "kinematic",
+   "init_pos": [
+    0.74,
+    -1.0,
+    0.8
+   ],
+   "init_rot": [
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "rigid_object": [
+  {
+   "uid": "plate",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "TableWare/tableware/plate/3_center.ply",
+    "compute_uv": true,
+    "visual_material": {
+     "uid": "plate_warm_gray_mat",
+     "base_color": [
+      0.7,
+      0.69,
+      0.67,
+      1.0
+     ],
+     "metallic": 0.0,
+     "roughness": 0.7
+    }
+   },
+   "body_scale": [
+    0.001,
+    0.001,
+    0.000444
+   ],
+   "init_pos": [
+    0.5,
+    0.0,
+    1.0
+   ],
+   "init_rot": [
+    180,
+    0,
+    0
+   ]
+  },
+  {
+   "uid": "fork",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "tableware_real/fork_real.ply",
+    "compute_uv": true,
+    "visual_material": {
+     "uid": "fork_silver_metal_mat",
+     "base_color": [
+      0.42,
+      0.42,
+      0.41,
+      1.0
+     ],
+     "metallic": 1.0,
+     "roughness": 0.38
+    }
+   },
+   "body_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "init_pos": [
+    0.5,
+    0.21,
+    1.0
+   ],
+   "attrs": {
+    "mass": 0.01,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.05,
+    "min_position_iters": 16,
+    "min_velocity_iters": 4
+   },
+   "max_convex_hull_num": 1,
+   "sdf_resolution": 512
+  },
+  {
+   "uid": "spoon",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "tableware_real/spoon_real.ply",
+    "compute_uv": true,
+    "visual_material": {
+     "uid": "spoon_silver_metal_mat",
+     "base_color": [
+      0.42,
+      0.42,
+      0.41,
+      1.0
+     ],
+     "metallic": 1.0,
+     "roughness": 0.38
+    }
+   },
+   "body_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "init_pos": [
+    0.5,
+    -0.21,
+    1.0
+   ],
+   "attrs": {
+    "mass": 0.01,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.05,
+    "min_position_iters": 16,
+    "min_velocity_iters": 4
+   },
+   "max_convex_hull_num": 1,
+   "sdf_resolution": 512
+  },
+  {
+   "uid": "spoon_extra",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "tableware_real/spoon_real.ply",
+    "compute_uv": true,
+    "visual_material": {
+     "uid": "spoon_silver_metal_mat_extra",
+     "base_color": [
+      0.42,
+      0.42,
+      0.41,
+      1.0
+     ],
+     "metallic": 1.0,
+     "roughness": 0.38
+    }
+   },
+   "body_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "init_pos": [
+    0.5,
+    0.0,
+    -10.0
+   ],
+   "attrs": {
+    "mass": 0.01,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.05,
+    "min_position_iters": 16,
+    "min_velocity_iters": 4
+   },
+   "max_convex_hull_num": 1,
+   "sdf_resolution": 512
+  },
+  {
+   "uid": "fork_extra",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "tableware_real/fork_real.ply",
+    "compute_uv": true,
+    "visual_material": {
+     "uid": "fork_silver_metal_mat_extra",
+     "base_color": [
+      0.42,
+      0.42,
+      0.41,
+      1.0
+     ],
+     "metallic": 1.0,
+     "roughness": 0.38
+    }
+   },
+   "body_scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "init_pos": [
+    0.5,
+    0.0,
+    -10.0
+   ],
+   "attrs": {
+    "mass": 0.01,
+    "static_friction": 0.95,
+    "dynamic_friction": 0.9,
+    "restitution": 0.05,
+    "min_position_iters": 16,
+    "min_velocity_iters": 4
+   },
+   "max_convex_hull_num": 1,
+   "sdf_resolution": 512
+  },
+  {
+   "uid": "distractor_0",
+   "shape": {
+    "shape_type": "Mesh",
+    "fpath": "robosynchallenge/Distractor/PaperCup/paper_cup.ply",
+    "compute_uv": true
+   },
+   "attrs": {
+    "mass": 0.05,
+    "contact_offset": 0.003,
+    "rest_offset": 0.001,
+    "restitution": 0.01,
+    "max_depenetration_velocity": 10.0,
+    "min_position_iters": 32,
+    "min_velocity_iters": 8
+   },
+   "init_pos": [
+    0.5,
+    0.0,
+    -20.0
+   ],
+   "body_scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ ]
+}

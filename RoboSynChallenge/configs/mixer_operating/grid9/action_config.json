@@ -1,0 +1,11 @@
+{
+  "python_expert": {
+    "plan_attempts": 6,
+    "expert": {
+      "planner": "demo_replay",
+      "max_step": 0.05,
+      "clearance": true,
+      "switch_gripper_table": 0.015
+    }
+  }
+}

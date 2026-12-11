@@ -1,0 +1,72 @@
+{
+ "python_expert": {
+  "name": "grid9",
+  "plan_attempts": 40,
+  "expert": {
+   "clearance": {
+    "enabled": true
+   },
+   "press_feedback": true
+  },
+  "cam_check": {
+   "black_max": 0.2,
+   "max_redraw": 5,
+   "redraw": {
+    "cam_left_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    },
+    "cam_right_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   }
+  },
+  "collection_ready": true,
+  "status_note": "press feedback on the measured pipette pose; paired hand height gap up to 8.5 cm; region v2"
+ }
+}

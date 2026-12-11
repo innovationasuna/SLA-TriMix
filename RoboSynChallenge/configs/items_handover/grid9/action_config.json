@@ -1,0 +1,99 @@
+{
+ "python_expert": {
+  "name": "grid9",
+  "expert": {
+   "ho_holder_gap": {
+    "enabled": true,
+    "dx_min": 0.09,
+    "dist_min": 0.12,
+    "x_min": 0.37,
+    "dy_max": 0.02,
+    "dy_gate": 0.12
+   },
+   "clearance": {
+    "arm_arm": 0.05,
+    "ho_finger": 0.015,
+    "ho_nonfinger": 0.05,
+    "holder_air": 0.03,
+    "holder_place": 0.01,
+    "table_link": 0.05,
+    "table_link_near": 0.015,
+    "table_finger_air": 0.03,
+    "body_link": 0.05,
+    "body_finger": 0.03,
+    "holder_near": 0.015,
+    "pen_holder_air": 0.03
+   }
+  },
+  "accept": {
+   "len": 450,
+   "hold_lo": 0.14,
+   "hold_hi": 0.32,
+   "pen_tilt": 35.0,
+   "still": 5,
+   "both_hold": 5,
+   "rot_in_hand": 15.0,
+   "holder_dxy": 0.01,
+   "holder_tilt": 5.0
+  },
+  "plan_attempts": 10,
+  "cam_check": {
+   "black_max": 0.2,
+   "max_redraw": 5,
+   "redraw": {
+    "cam_left_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    },
+    "cam_right_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

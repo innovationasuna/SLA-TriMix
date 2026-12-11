@@ -1,0 +1,1330 @@
+# ----------------------------------------------------------------------------
+# Copyright (c) 2021-2026 DexForce Technology Co., Ltd.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ----------------------------------------------------------------------------
+
+from __future__ import annotations
+
+from math import log
+from functools import wraps
+from datetime import datetime
+import os
+import torch
+import numpy as np
+import gymnasium as gym
+
+from dataclasses import MISSING
+from typing import Dict, Union, Sequence, Tuple, Any, List, Optional
+from tensordict import TensorDict
+
+from embodichain.lab.sim.cfg import (
+    RobotCfg,
+    RigidObjectCfg,
+    RigidObjectGroupCfg,
+    ArticulationCfg,
+    LightCfg,
+)
+from embodichain.lab.gym.envs.action_bank.configurable_action import (
+    get_func_tag,
+)
+from embodichain.lab.gym.envs.action_bank.configurable_action import (
+    ActionBank,
+)
+from embodichain.lab.sim.objects import Robot
+from embodichain.lab.sim.sensors import BaseSensor, SensorCfg
+from embodichain.lab.sim.types import EnvObs, EnvAction
+from embodichain.lab.gym.envs import BaseEnv, EnvCfg
+from embodichain.lab.gym.envs.managers import (
+    EventManager,
+    ObservationManager,
+    RewardManager,
+    ActionManager,
+    DatasetManager,
+)
+from embodichain.lab.gym.utils.registration import register_env
+from embodichain.lab.gym.utils.gym_utils import (
+    build_trajectory_buffer,
+    init_rollout_buffer_from_gym_space,
+)
+from embodichain.utils import configclass, logger
+from embodichain.data import get_data_path
+from embodichain.data.constants import EMBODICHAIN_DEFAULT_DATA_ROOT
+
+__all__ = ["EmbodiedEnvCfg", "EmbodiedEnv"]
+
+
+@configclass
+class EmbodiedEnvCfg(EnvCfg):
+    """Configuration for Embodied AI environments.
+
+    `EmbodiedEnvCfg` extends `EnvCfg` with high-level scene, robot, sensor,
+    object and manager declarations used to build modular embodied environments.
+    The configuration is intended to be declarative: the environment and its
+    managers (events, observations, rewards, dataset) are assembled from the
+    provided config fields with minimal additional code.
+
+    Typical usage: declare robots, sensors, lights, rigid objects/articulations,
+    and manager configurations. Additional task-specific parameters can be
+    supplied via the `extensions` dict and will be bound to the environment
+    instance as attributes during initialization.
+
+    Key fields
+    - **robot**: `RobotCfg` (required) — the agent definition (URDF/MJCF, initial
+        state, control mode, etc.).
+    - **control_parts**: Optional[List[str]] — named robot parts to control. If
+        `None`, all controllable joints are used.
+    - **active_joint_ids**: List[int] — explicit joint indices to use for
+        control (alternative to `control_parts`).
+    - **sensor**: List[`SensorCfg`] — sensors attached to the robot or scene
+        (cameras, depth, segmentation, force sensors, ...).
+    - **light**: `EnvLightCfg` — lighting configuration (direct lights now,
+        indirect/IBL planned for future releases).
+    - **background**, **rigid_object**, **rigid_object_group**, **articulation**:
+        scene object lists for static/kinematic props, dynamic objects, grouped
+        object pools, and articulated mechanisms respectively.
+    - **events**: Optional manager config — event functors for startup/reset/
+        periodic randomization and scripted behaviors.
+    - **observations**, **rewards**, **dataset**: Optional manager configs to
+        compose observation transforms, reward functors, and dataset/recorder
+        settings (auto-saving on episode completion).
+    - **extensions**: Optional[Dict[str, Any]] — arbitrary task-specific key/value
+        pairs (e.g. `success_threshold`, `control_frequency`) that are automatically
+        set on the config *and* bound to the environment instance.
+    - **filter_visual_rand** / **filter_dataset_saving**: booleans to disable
+        visual randomization or dataset saving for debugging purposes.
+    - **init_rollout_buffer**: bool — when true (or when a dataset manager is
+        present and dataset saving is enabled) the environment will initialize a
+        rollout buffer matching the observation/action spaces for episode
+        recording.
+
+    See `EmbodiedEnv` for usage patterns and the project documentation
+    for full examples showing how to declare environments from these configs.
+    """
+
+    @configclass
+    class EnvLightCfg:
+        direct: List[LightCfg] = []
+
+        # TODO: support more types of indirect light in the future.
+        indirect: dict[str, Any] | None = None
+
+    robot: RobotCfg = MISSING
+
+    control_parts: list[str] | None = None
+    """List of robot parts to control. If None, all controllable joints will be used. 
+    This is useful when we want to control only a subset of the robot joints for certain tasks or demonstrations.
+    """
+
+    active_joint_ids: List[int] = []
+    """List of active joint IDs for control. User also can directly specify the active joint IDs instead of control \
+    parts. This is useful when the control parts are not well defined or we want to have more fine-grained control.
+    """
+
+    sensor: List[SensorCfg] = []
+
+    light: EnvLightCfg = EnvLightCfg()
+
+    background: List[RigidObjectCfg] = []
+
+    rigid_object: List[RigidObjectCfg] = []
+
+    rigid_object_group: List[RigidObjectGroupCfg] = []
+
+    articulation: List[ArticulationCfg] = []
+
+    events: Union[object, None] = None
+    """Event settings. Defaults to None, in which case no events are applied through the event manager.
+
+    Please refer to the :class:`embodichain.lab.gym.managers.EventManager` class for more details.
+    """
+
+    observations: Union[object, None] = None
+    """Observation settings. Defaults to None, in which case no additional observations are applied through
+    the observation manager.
+
+    Please refer to the :class:`embodichain.lab.gym.managers.ObservationManager` class for more details.
+    """
+
+    rewards: Union[object, None] = None
+    """Reward settings. Defaults to None, in which case no reward computation is performed through
+    the reward manager.
+
+    Please refer to the :class:`embodichain.lab.gym.managers.RewardManager` class for more details.
+    """
+
+    dataset: Union[object, None] = None
+    """Dataset settings. Defaults to None, in which case no dataset collection is performed.
+
+    Please refer to the :class:`embodichain.lab.gym.managers.DatasetManager` class for more details.
+    """
+
+    actions: Union[object, None] = None
+    """Action manager settings. Defaults to None, in which case no action preprocessing is applied.
+
+    When configured, the ActionManager preprocesses raw policy actions (e.g., delta_qpos, eef_pose)
+    into robot control format.
+
+    Please refer to the :class:`embodichain.lab.gym.envs.managers.ActionManager` class for more details.
+    """
+
+    normalized_eef_action: bool = False
+    """Read the end-effector (gripper) entries of a joint position action as a fraction of the
+    joint range: 0 = lower limit (closed), 1 = upper limit (fully open).
+
+    The entries are mapped to the joint limits before they are sent to the robot and mapped back
+    afterwards, so recorded actions and ``single_action_space`` stay in [0, 1], matching the
+    normalized gripper observation (``normalize_robot_joint_data``). When False (default) the
+    entries are joint positions (metres for a prismatic gripper), and a fraction such as 0.3 is
+    clipped to the fully open limit. Applies to the joints of control parts whose name contains
+    ``eef``; ignored when ``actions`` (ActionManager) is configured.
+    """
+
+    extensions: Union[Dict[str, Any], None] = None
+    """Extension parameters for task-specific configurations.
+
+    This field can be used to pass additional parameters that are specific to certain
+    environments or tasks without modifying the base configuration class. For example:
+    - success_threshold: Task-specific success distance threshold
+    - vr_joint_mapping: VR joint mapping for teleoperation
+    - control_frequency: Control frequency for VR teleoperation
+
+    Note: Action configuration (e.g., delta_qpos, scale) should use the ``actions``
+    field and ActionManager, not extensions.
+    """
+
+    # Some helper attributes
+    filter_visual_rand: bool = False
+    """Whether to filter out visual randomization 
+    
+    This is useful when we want to disable visual randomization for debug motion and physics issues.
+    """
+
+    filter_dataset_saving: bool = False
+    """Whether to filter out dataset saving
+    
+    This is useful when we want to disable dataset saving for debug motion and physics issues.
+    If no dataset manager is configured, this flag will have no effect.
+    """
+
+    init_rollout_buffer: bool = False
+    """Whether to initialize the rollout buffer in the environment.
+
+    If filter_dataset_saving is False and a dataset manager is configured, the rollout buffer will be initialized by default
+    """
+
+    record_trajectory: bool = False
+    """Whether to record per-object kinematic states (root pose + qpos) and the
+    pre-process action into a dedicated ``_traj_buffer`` each step. Uses a per-env
+    step counter so async parallel envs are supported."""
+
+    trajectory_uids: list[str] | None = None
+    """Optional allow-list of non-robot object uids to record. If None, all rigid
+    objects and articulations are recorded. The robot is always recorded."""
+
+    trajectory_save_dir: str | None = None
+    """Directory for auto-saved trajectories. Defaults to
+    ``<EMBODICHAIN_DEFAULT_DATA_ROOT>/trajectories/{run_id}/``."""
+
+    trajectory_auto_save: bool = True
+    """If True (and record_trajectory is True), auto-save each env's trajectory to
+    ``trajectory_save_dir`` at episode end and on close()."""
+
+
+@register_env("EmbodiedEnv-v1")
+class EmbodiedEnv(BaseEnv):
+    """Embodied AI environment that is used to simulate the Embodied AI tasks.
+
+    Core simulation components for Embodied AI environments.
+    - sensor: The sensors used to perceive the environment, which could be attached to the agent or the environment.
+    - robot: The robot which will be used to interact with the environment.
+    - light: The lights in the environment, which could be used to illuminate the environment.
+        - indirect: the indirect light sources, such as ambient light, IBL, etc.
+            The indirect light sources are used for global illumination which affects the entire scene.
+        - direct: The direct light sources, such as point light, spot light, etc.
+            The direct light sources are used for local illumination which mainly affects the arena in the scene.
+    - background: Kinematic or Static rigid objects, such as obstacles or landmarks.
+    - rigid_object: Dynamic objects that can be interacted with.
+    - rigid_object_group: Groups of rigid objects that can be interacted with.
+    - deformable_object(TODO: supported in the future): Deformable volumes or surfaces (cloth) that can be interacted with.
+    - articulation: Articulated objects that can be manipulated, such as doors, drawers, etc.
+    - event manager: The event manager is used to manage the events in the environment, such as randomization,
+        perturbation, etc.
+    - observation manager: The observation manager is used to manage the observations in the environment,
+        such as depth, segmentation, etc.
+    - action bank: The action bank is used to manage the actions in the environment, such as action composition, action graph, etc.
+    - affordance_datas: The affordance data that can be used to store the intermediate results or information
+    """
+
+    @classmethod
+    def __init_subclass__(cls, **kwargs):
+        """Automatically wrap subclass demo-action builders with shape checks.
+
+        Any subclass overriding ``create_demo_action_list`` will be wrapped so its
+        returned action sequence is validated and, when possible, converted to the
+        environment action dimension.
+        """
+        super().__init_subclass__(**kwargs)
+        method = cls.__dict__.get("create_demo_action_list")
+        if method is None or getattr(method, "_demo_action_shape_wrapped", False):
+            return
+
+        @wraps(method)
+        def wrapped_create_demo_action_list(self, *args, **kwargs):
+            action_list = method(self, *args, **kwargs)
+            return self._normalize_demo_action_list(action_list)
+
+        wrapped_create_demo_action_list._demo_action_shape_wrapped = True
+        setattr(cls, "create_demo_action_list", wrapped_create_demo_action_list)
+
+    def __init__(self, cfg: EmbodiedEnvCfg, **kwargs):
+        self.affordance_datas = {}
+        self.action_bank = None
+
+        extensions = getattr(cfg, "extensions", {}) or {}
+
+        for name, value in extensions.items():
+            setattr(cfg, name, value)
+            setattr(self, name, value)
+
+        self.event_manager: EventManager | None = None
+        self.observation_manager: ObservationManager | None = None
+        self.reward_manager: RewardManager | None = None
+        self.action_manager: ActionManager | None = None
+        self.dataset_manager: DatasetManager | None = None
+
+        super().__init__(cfg, **kwargs)
+
+        dataset_terms = getattr(self.cfg.dataset, "__dict__", self.cfg.dataset)
+        if dataset_terms and not self.cfg.filter_dataset_saving:
+            self.dataset_manager = DatasetManager(self.cfg.dataset, self)
+            self.cfg.init_rollout_buffer = True
+
+        # Rollout buffer for episode data collection.
+        # The shape of the buffer is (num_envs, max_episode_steps, *data_shape) for each key.
+        # The default key in the buffer are:
+        # - obs: the observation returned by the environment.
+        # - action: the action applied to the environment.
+        # - reward: the reward returned by the environment.
+        # TODO: we may add more keys and make the buffer extensible in the future.
+        # This buffer should also be support initialized from outside of the environment.
+        # For example, a shared rollout buffer initialized in model training process and passed to the environment for data collection.
+        self.rollout_buffer: TensorDict | None = None
+        self._max_rollout_steps = 0
+        self._rollout_buffer_mode: str | None = None
+        if self.cfg.init_rollout_buffer:
+            self.rollout_buffer = init_rollout_buffer_from_gym_space(
+                obs_space=self.observation_space,
+                action_space=self.action_space,
+                max_episode_steps=self.max_episode_steps,
+                num_envs=self.num_envs,
+                device=self.device,
+            )
+            self._max_rollout_steps = self.rollout_buffer.shape[1]
+            self._rollout_buffer_mode = "expert"
+
+        # Dedicated per-env trajectory buffer (states + actions). Decoupled from
+        # rollout_buffer so async parallel envs and ActionManager are supported.
+        self._traj_buffer: TensorDict | None = None
+        self._traj_steps: torch.Tensor | None = None
+        self._traj_raw_action: EnvAction | None = None
+        self._traj_save_count = 0
+        self._traj_run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+        if self.cfg.record_trajectory:
+            self._traj_buffer = build_trajectory_buffer(
+                env=self,
+                max_steps=self.max_episode_steps,
+                num_envs=self.num_envs,
+                device=self.device,
+                uids=self.cfg.trajectory_uids,
+                action_space=self.action_space,
+            )
+            self._traj_steps = torch.zeros(
+                self.num_envs, dtype=torch.long, device=self.device
+            )
+
+        self.current_rollout_step = 0
+
+        self.episode_success_status: torch.Tensor = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
+
+    def set_rollout_buffer(self, rollout_buffer: TensorDict) -> None:
+        """Set the rollout buffer for episode data collection.
+
+        This function can be used to set the rollout buffer from outside of the environment,
+        such as a shared rollout buffer initialized in model training process and passed to the environment for data collection.
+
+        Args:
+            rollout_buffer (TensorDict): The rollout buffer to be set. RL
+                rollouts use a uniform `[num_envs, time + 1]` layout so all
+                fields share the same batch shape; the last slot of
+                transition-only fields is reserved as padding. Expert buffers
+                keep the legacy `[num_envs, time]` batch layout.
+        """
+        self.rollout_buffer = rollout_buffer
+        self._rollout_buffer_mode = self._infer_rollout_buffer_mode(rollout_buffer)
+        if self._rollout_buffer_mode == "rl":
+            batch_size = self.rollout_buffer.batch_size
+            if len(batch_size) != 2:
+                message = (
+                    f"Invalid RL rollout buffer batch size: {batch_size}. "
+                    "Expected a 2D batch layout [num_envs, time + 1] for RL rollouts."
+                )
+                logger.log_error(message)
+                raise ValueError(message)
+            self._max_rollout_steps = batch_size[1] - 1
+        else:
+            if len(rollout_buffer.shape) != 2:
+                logger.log_error(
+                    f"Invalid rollout buffer shape: {rollout_buffer.shape}. The expected shape is (num_envs, max_episode_steps) for each key."
+                )
+            self._max_rollout_steps = self.rollout_buffer.shape[1]
+        self.current_rollout_step = 0
+
+    def _init_sim_state(self, **kwargs):
+        """Initialize the simulation state at the beginning of scene creation."""
+
+        self._apply_functor_filter()
+
+        # create event manager
+        self.cfg: EmbodiedEnvCfg
+        if self.cfg.events:
+            self.event_manager = EventManager(self.cfg.events, self)
+
+            # perform events at the start of the simulation
+            if "startup" in self.event_manager.available_modes:
+                self.event_manager.apply(mode="startup")
+
+        if self.cfg.observations:
+            self.observation_manager = ObservationManager(self.cfg.observations, self)
+
+        if self.cfg.rewards:
+            self.reward_manager = RewardManager(self.cfg.rewards, self)
+
+        if self.cfg.actions:
+            self.action_manager = ActionManager(self.cfg.actions, self)
+            # Override action space to match ActionManager output dim.
+            self.single_action_space = self.action_manager.single_action_space
+
+    def _apply_functor_filter(self) -> None:
+        """Apply functor filters to the environment components based on configuration.
+
+        This method is used to filter out certain components of the environment, such as visual randomization,
+        based on the configuration settings. For example, if `filter_visual_rand` is set to True in the configuration,
+        all visual randomization functors will be removed from the event manager.
+        """
+        from embodichain.utils.module_utils import get_all_exported_items_from_module
+        from embodichain.lab.gym.envs.managers.cfg import EventCfg
+
+        functors_to_remove = {
+            name
+            for name in get_all_exported_items_from_module(
+                "embodichain.lab.gym.envs.managers.randomization.visual"
+            )
+            if name.startswith("randomize_")
+        }
+        if self.cfg.filter_visual_rand and self.cfg.events:
+            # Iterate through all attributes of the events object
+            for attr_name in dir(self.cfg.events):
+                attr = getattr(self.cfg.events, attr_name)
+                if isinstance(attr, EventCfg):
+                    if attr.func.__name__ in functors_to_remove:
+                        logger.log_info(
+                            f"Filtering out visual randomization functor: {attr.func.__name__}"
+                        )
+                        setattr(self.cfg.events, attr_name, None)
+
+    def _init_action_bank(
+        self, action_bank_cls: ActionBank, action_config: Dict[str, Any]
+    ):
+        """
+        Initialize action bank and parse action graph structure.
+
+        Args:
+            action_bank_cls: The ActionBank class for this environment.
+            action_config: The configuration dict for the action bank.
+        """
+        self.action_bank = action_bank_cls(action_config)
+        try:
+            this_class_name = self.action_bank.__class__.__name__
+            node_func = {}
+            edge_func = {}
+            for class_name in [this_class_name, ActionBank.__name__]:
+                node_func.update(get_func_tag("node").functions.get(class_name, {}))
+                edge_func.update(get_func_tag("edge").functions.get(class_name, {}))
+        except KeyError as e:
+            raise KeyError(
+                f"Function tag for {e} not found in action bank function registry."
+            )
+
+        self.graph_compose, jobs_data, jobkey2index = self.action_bank.parse_network(
+            node_functions=node_func, edge_functions=edge_func, vis_graph=False
+        )
+        self.packages = self.action_bank.gantt(
+            tasks_data=jobs_data, taskkey2index=jobkey2index, vis=False
+        )
+
+    def set_affordance(self, key: str, value: Any):
+        """
+        Set an affordance value by key.
+
+        Args:
+            key (str): The affordance key.
+            value (Any): The affordance value.
+        """
+        self.affordance_datas[key] = value
+
+    def get_affordance(self, key: str, default: Any = None):
+        """
+        Get an affordance value by key.
+
+        Args:
+            key (str): The affordance key.
+            default (Any, optional): Default value if key not found.
+
+        Returns:
+            Any: The affordance value or default.
+        """
+        return self.affordance_datas.get(key, default)
+
+    def _hook_after_sim_step(
+        self,
+        obs: EnvObs,
+        action: EnvAction,
+        rewards: torch.Tensor,
+        dones: torch.Tensor,
+        info: Dict,
+        **kwargs,
+    ):
+        # TODO: We may make the data collection customizable for rollout buffer.
+        if self.rollout_buffer is not None:
+            with self._profiler.section("rollout_write"):
+                if self.current_rollout_step < self._max_rollout_steps:
+                    if self._rollout_buffer_mode == "rl":
+                        self._write_rl_rollout_step(
+                            obs=obs,
+                            rewards=rewards,
+                            dones=dones,
+                            terminateds=kwargs.get("terminateds"),
+                            truncateds=kwargs.get("truncateds"),
+                        )
+                    else:
+                        self._write_episode_rollout_step(
+                            obs=obs,
+                            action=action,
+                            rewards=rewards,
+                        )
+                else:
+                    logger.log_warning(
+                        f"Current rollout step {self.current_rollout_step} exceeds max rollout steps {self._max_rollout_steps}. \
+                            Data will not be recorded in the rollout buffer."
+                    )
+                self.current_rollout_step += 1
+
+        with self._profiler.section("trajectory_write"):
+            self._write_trajectory_step()
+
+        # Update success status for all environments where episode is done
+        if "success" in info:
+            # info["success"] should be a tensor or array of shape (num_envs,)
+            self.episode_success_status[dones] = info["success"][dones]
+
+    def _extend_obs(self, obs: EnvObs, **kwargs) -> EnvObs:
+        if self.observation_manager:
+            with self._profiler.section("obs_compute"):
+                obs = self.observation_manager.compute(obs)
+        return obs
+
+    def _extend_reward(
+        self,
+        rewards: torch.Tensor,
+        obs: EnvObs,
+        action: EnvAction,
+        info: Dict[str, Any],
+        **kwargs,
+    ) -> torch.Tensor:
+        if self.reward_manager:
+            with self._profiler.section("reward_compute"):
+                extra_rewards, reward_info = self.reward_manager.compute(
+                    obs=obs, action=action, info=info
+                )
+            info["rewards"] = reward_info
+            # Add manager terms to base reward from get_reward() so task reward is kept
+            rewards = rewards + extra_rewards
+        return rewards
+
+    def _prepare_scene(self, **kwargs) -> None:
+        self._setup_lights()
+        self._setup_background()
+        self._setup_interactive_objects()
+
+    def _update_sim_state(self, **kwargs) -> None:
+        """Perform the simulation step and apply events if configured.
+
+        The events manager applies its functors after physics simulation and rendering,
+        and before the observation and reward computation (if applicable).
+        """
+        if self.cfg.events:
+            if "interval" in self.event_manager.available_modes:
+                with self._profiler.section("event_interval"):
+                    self.event_manager.apply(mode="interval")
+
+    def _initialize_episode(
+        self, env_ids: Sequence[int] | None = None, **kwargs
+    ) -> None:
+        logger.log_debug(f"Initializing episode for env_ids: {env_ids}", color="blue")
+        save_data = kwargs.get("save_data", True)
+
+        # Determine which environments to process
+        status_device = self.episode_success_status.device
+        if env_ids is None:
+            env_ids_to_process = torch.arange(self.num_envs, device=status_device)
+        elif isinstance(env_ids, torch.Tensor):
+            env_ids_to_process = env_ids.to(device=status_device, dtype=torch.long)
+        else:
+            env_ids_to_process = torch.tensor(
+                list(env_ids), device=status_device, dtype=torch.long
+            )
+
+        # Save dataset before clearing buffers for environments that are being reset
+        if save_data and self.dataset_manager:
+            if "save" in self.dataset_manager.available_modes:
+
+                if self.dataset_manager.save_failed_episodes:
+                    env_ids_to_save = env_ids_to_process
+                else:
+                    successful_envs = self.episode_success_status | self._task_success
+                    env_ids_to_save = env_ids_to_process[
+                        successful_envs[env_ids_to_process]
+                    ]
+
+                if env_ids_to_save.numel() > 0:
+                    with self._profiler.section("dataset_save"):
+                        self.dataset_manager.apply(
+                            mode="save",
+                            env_ids=env_ids_to_save,
+                        )
+
+        # Save recorded camera data before resetting
+        if self.cfg.events and self.event_manager is not None:
+            from embodichain.lab.gym.envs.managers.record import record_camera_data
+
+            with self._profiler.section("record_camera_save"):
+                for mode_cfgs in self.event_manager._mode_functor_cfgs.values():
+                    for functor_cfg in mode_cfgs:
+                        if isinstance(functor_cfg.func, record_camera_data):
+                            functor_cfg.func.save_and_clear()
+
+        # Clear episode buffers and reset success status for environments being reset
+        if self.rollout_buffer is not None and self._rollout_buffer_mode != "rl":
+            self.current_rollout_step = 0
+
+        # Auto-save + reset the per-env trajectory buffer for environments being
+        # reset. Use getattr so this no-ops on envs/subclasses that don't allocate
+        # a _traj_buffer (e.g. unit-test stubs of _initialize_episode).
+        _traj_buffer = getattr(self, "_traj_buffer", None)
+        if _traj_buffer is not None and getattr(
+            self.cfg, "trajectory_auto_save", False
+        ):
+            with self._profiler.section("trajectory_save"):
+                for env_id in env_ids_to_process.tolist():
+                    self._save_trajectory_for_env(env_id)
+
+        _traj_steps = getattr(self, "_traj_steps", None)
+        if _traj_steps is not None:
+            _traj_steps[env_ids_to_process] = 0
+
+        self.episode_success_status[env_ids_to_process] = False
+
+        # apply events such as randomization for environments that need a reset
+        if self.cfg.events:
+            if "reset" in self.event_manager.available_modes:
+                with self._profiler.section("event_reset"):
+                    self.event_manager.apply(mode="reset", env_ids=env_ids)
+
+        # reset observation manager for environments that need a reset
+        # This clears any cached data in observation functors (e.g., physics attributes)
+        if self.cfg.observations:
+            with self._profiler.section("obs_reset"):
+                self.observation_manager.reset(env_ids=env_ids)
+
+        # reset reward manager for environments that need a reset
+        if self.cfg.rewards:
+            with self._profiler.section("reward_reset"):
+                self.reward_manager.reset(env_ids=env_ids)
+
+        # Dataset saving can be disabled while the dataset configuration remains
+        # present.  In that mode no DatasetManager is created in __init__, so
+        # reset must not dereference the optional manager.
+        if self.cfg.dataset and self.dataset_manager is not None:
+            with self._profiler.section("dataset_reset"):
+                self.dataset_manager.reset(env_ids=env_ids)
+
+    def _infer_rollout_buffer_mode(self, rollout_buffer: TensorDict) -> str:
+        """Infer whether the rollout buffer is expert recording or RL training data."""
+        if {
+            "obs",
+            "action",
+            "reward",
+            "done",
+            "value",
+            "terminated",
+            "truncated",
+        }.issubset(set(rollout_buffer.keys())):
+            return "rl"
+        return "expert"
+
+    def _write_episode_rollout_step(
+        self,
+        obs: EnvObs,
+        action: EnvAction,
+        rewards: torch.Tensor,
+    ) -> None:
+        """Write one step into the legacy episode recording rollout buffer."""
+        buffer_device = self.rollout_buffer.device
+        self.rollout_buffer["obs"][:, self.current_rollout_step, ...].copy_(
+            obs.to(buffer_device), non_blocking=True
+        )
+        if isinstance(action, TensorDict):
+            action_to_store = (
+                action["qpos"]
+                if "qpos" in action
+                else (action["qvel"] if "qvel" in action else action["qf"])
+            )
+        elif isinstance(action, torch.Tensor):
+            action_to_store = action
+        else:
+            logger.log_warning(
+                f"Unexpected action type {type(action)} in _hook_after_sim_step; "
+                "skipping action storage in rollout buffer."
+            )
+            action_to_store = None
+        if action_to_store is not None:
+            self.rollout_buffer["actions"][:, self.current_rollout_step, ...].copy_(
+                action_to_store.to(buffer_device), non_blocking=True
+            )
+        self.rollout_buffer["rewards"][:, self.current_rollout_step].copy_(
+            rewards.to(buffer_device), non_blocking=True
+        )
+
+    def _write_trajectory_step(self) -> None:
+        """Write one step of per-env ``states`` + pre-process ``action`` into ``_traj_buffer``."""
+        if self._traj_buffer is None:
+            return
+        max_steps = self._traj_buffer.shape[1]
+        env_idx = torch.arange(self.num_envs, device=self.device)
+        step = self._traj_steps
+        mask = step < max_steps
+        if not bool(mask.any()):
+            self._traj_steps = (self._traj_steps + 1).clamp(max=max_steps)
+            return
+        idx = env_idx[mask]
+        st = step[mask]
+        states = self._traj_buffer["states"]
+        # Advanced indexing here returns a copy, so ``copy_`` would silently drop
+        # writes; use assignment (`[idx, st] = ...`) which scatters in-place.
+        states["robot"]["root_pose"][idx, st] = self.robot.get_local_pose()[idx]
+        states["robot"]["qpos"][idx, st] = self.robot.get_qpos()[idx]
+        if "articulations" in states.keys():
+            for uid, art in self.sim._articulations.items():
+                if uid in states["articulations"].keys():
+                    states["articulations"][uid]["root_pose"][
+                        idx, st
+                    ] = art.get_local_pose()[idx]
+                    states["articulations"][uid]["qpos"][idx, st] = art.get_qpos()[idx]
+        if "rigid_objects" in states.keys():
+            for uid, obj in self.sim._rigid_objects.items():
+                if uid in states["rigid_objects"].keys():
+                    states["rigid_objects"][uid]["pose"][
+                        idx, st
+                    ] = obj.get_local_pose()[idx]
+        if self._traj_raw_action is not None:
+            self._traj_buffer["actions"][idx, st] = self._traj_raw_action[idx]
+        self._traj_steps = (self._traj_steps + 1).clamp(max=max_steps)
+
+    def _write_rl_rollout_step(
+        self,
+        obs: EnvObs,
+        rewards: torch.Tensor,
+        dones: torch.Tensor,
+        terminateds: torch.Tensor | None,
+        truncateds: torch.Tensor | None,
+    ) -> None:
+        """Write environment-side fields into an externally managed RL rollout buffer."""
+        buffer_device = self.rollout_buffer.device
+        self.rollout_buffer["reward"][: self.num_envs, self.current_rollout_step].copy_(
+            rewards.to(buffer_device), non_blocking=True
+        )
+        self.rollout_buffer["done"][: self.num_envs, self.current_rollout_step].copy_(
+            dones.to(buffer_device), non_blocking=True
+        )
+        terminateds = (
+            terminateds
+            if terminateds is not None
+            else torch.zeros_like(dones, dtype=torch.bool)
+        )
+        truncateds = (
+            truncateds
+            if truncateds is not None
+            else torch.zeros_like(dones, dtype=torch.bool)
+        )
+        self.rollout_buffer["terminated"][
+            : self.num_envs, self.current_rollout_step
+        ].copy_(terminateds.to(buffer_device), non_blocking=True)
+        self.rollout_buffer["truncated"][
+            : self.num_envs, self.current_rollout_step
+        ].copy_(truncateds.to(buffer_device), non_blocking=True)
+
+    def _normalize_demo_action_list(
+        self, action_list: Sequence[EnvAction] | torch.Tensor | None
+    ) -> Sequence[EnvAction] | torch.Tensor | None:
+        """Validate/convert demo action outputs to match single action-space dim."""
+        if action_list is None:
+            return None
+
+        # Use the per-env action space, not the (batched) ``action_space`` whose
+        # shape is ``(num_envs, dim)``. Otherwise demo actions shaped
+        # ``(num_envs, dim)`` are rejected with "action dim < expected" for
+        # ``num_envs > 1`` (expected would be ``num_envs * dim``).
+        expected_dim = int(np.prod(self.single_action_space.shape))
+
+        if isinstance(action_list, torch.Tensor):
+            return self._normalize_demo_action_tensor(action_list, expected_dim)
+
+        if not isinstance(action_list, Sequence):
+            raise TypeError(
+                "create_demo_action_list must return None, a torch.Tensor, or a sequence of actions. "
+                f"Got {type(action_list)}."
+            )
+
+        normalized_action_list = [
+            self._normalize_demo_action_tensor(action, expected_dim)
+            for action in action_list
+        ]
+        return type(action_list)(normalized_action_list)
+
+    def _normalize_demo_action_tensor(
+        self, action: EnvAction | torch.Tensor, expected_dim: int
+    ) -> EnvAction | torch.Tensor:
+        """Normalize one action tensor to the expected action dimension.
+
+        Conversion rule:
+        - If last-dim equals action-space dim, keep as-is.
+        - If last-dim is larger, slice with ``active_joint_ids``.
+        - If last-dim is smaller, raise ``ValueError``.
+        """
+        if isinstance(action, TensorDict):
+            return self._normalize_demo_action_tensordict(action, expected_dim)
+
+        if not isinstance(action, torch.Tensor):
+            raise TypeError(
+                "Each demo action must be a torch.Tensor or TensorDict. "
+                f"Got {type(action)}."
+            )
+
+        if action.ndim == 0:
+            raise ValueError(
+                "Demo action tensor must have at least one dimension with action features on the last axis."
+            )
+
+        action_dim = int(action.shape[-1])
+        if action_dim == expected_dim:
+            return action
+        if action_dim < expected_dim:
+            raise ValueError(
+                "Demo action dim is smaller than action space dim and cannot be auto-converted. "
+                f"Got action dim={action_dim}, expected={expected_dim}."
+            )
+        return self._slice_action_with_active_joint_ids(
+            action, action_dim, expected_dim
+        )
+
+    def _normalize_demo_action_tensordict(
+        self, action: TensorDict, expected_dim: int
+    ) -> TensorDict:
+        """Normalize tensor entries in a TensorDict action payload."""
+        converted_action = action.clone()
+        for key in ("qpos", "qvel", "qf"):
+            if key not in converted_action:
+                continue
+            value = converted_action[key]
+            if value.ndim == 0:
+                raise ValueError(
+                    f"Demo action TensorDict['{key}'] must have at least one dimension."
+                )
+            action_dim = int(value.shape[-1])
+            if action_dim == expected_dim:
+                continue
+            if action_dim < expected_dim:
+                raise ValueError(
+                    f"Demo action TensorDict['{key}'] dim={action_dim} is smaller than expected action dim={expected_dim}."
+                )
+            converted_action[key] = self._slice_action_with_active_joint_ids(
+                value, action_dim, expected_dim
+            )
+        return converted_action
+
+    def _slice_action_with_active_joint_ids(
+        self, action: torch.Tensor, action_dim: int, expected_dim: int
+    ) -> torch.Tensor:
+        """Slice a high-dimensional action to active joints.
+
+        This is used when demo actions are generated in full-DoF form while the
+        environment action-space only controls active joints.
+        """
+        if len(self.active_joint_ids) != expected_dim:
+            raise ValueError(
+                "Cannot convert demo action by active_joint_ids because their length does not match the action space dim. "
+                f"len(active_joint_ids)={len(self.active_joint_ids)}, expected={expected_dim}."
+            )
+
+        if len(self.active_joint_ids) == 0:
+            raise ValueError(
+                "Cannot convert demo action by active_joint_ids because active_joint_ids is empty."
+            )
+
+        return action[..., self.active_joint_ids]
+
+    def _step_action(self, action: EnvAction) -> EnvAction:
+        """Set action control command into simulation.
+
+        Supports multiple action formats:
+        1. torch.Tensor: Interpreted as qpos (joint positions)
+        2. Dict with keys:
+           - "qpos": Joint positions
+           - "qvel": Joint velocities
+           - "qf": Joint forces/torques
+
+        Args:
+            action: The action applied to the robot agent.
+
+        Returns:
+            The action return.
+        """
+        if isinstance(action, TensorDict):
+            # Support multiple control modes simultaneously
+            if "qpos" in action:
+                self.robot.set_qpos(
+                    qpos=action["qpos"].to(self.device), joint_ids=self.active_joint_ids
+                )
+            if "qvel" in action:
+                self.robot.set_qvel(
+                    qvel=action["qvel"].to(self.device), joint_ids=self.active_joint_ids
+                )
+            if "qf" in action:
+                self.robot.set_qf(
+                    qf=action["qf"].to(self.device), joint_ids=self.active_joint_ids
+                )
+        elif isinstance(action, torch.Tensor):
+            self.robot.set_qpos(
+                qpos=action.to(self.device), joint_ids=self.active_joint_ids
+            )
+        else:
+            logger.log_error(f"Unsupported action type: {type(action)}")
+
+        return action
+
+    def compute_task_state(
+        self, **kwargs
+    ) -> Tuple[torch.Tensor, torch.Tensor, Dict[str, Any]]:
+        """Compute task-specific state: success, fail, and metrics.
+
+        Override this method in subclass to define task-specific logic for RL tasks.
+
+        Returns:
+            Tuple of (success, fail, metrics):
+                - success: Boolean tensor of shape (num_envs,)
+                - fail: Boolean tensor of shape (num_envs,)
+                - metrics: Dict of metric tensors
+        """
+        success = torch.zeros(self.num_envs, device=self.device, dtype=torch.bool)
+        fail = torch.zeros(self.num_envs, device=self.device, dtype=torch.bool)
+        metrics: Dict[str, Any] = {}
+        return success, fail, metrics
+
+    def get_info(self, **kwargs) -> Dict[str, Any]:
+        """Get environment info dictionary.
+
+        Calls compute_task_state() to get task-specific success/fail/metrics when
+        available. Subclasses should override compute_task_state() for RL tasks.
+
+        Returns:
+            Info dictionary with success, fail, elapsed_steps, metrics
+        """
+        success, fail, metrics = self.compute_task_state(**kwargs)
+        info: Dict[str, Any] = {
+            "success": success,
+            "fail": fail,
+            "elapsed_steps": self._elapsed_steps,
+            "metrics": metrics,
+        }
+        return info
+
+    def evaluate(self, **kwargs) -> Dict[str, Any]:
+        """Evaluate the environment state.
+
+        Returns:
+            Evaluation dictionary with success and metrics
+        """
+        info = self.get_info(**kwargs)
+        eval_dict: Dict[str, Any] = {
+            "success": info["success"][0].item(),
+        }
+        if "metrics" in info:
+            for key, value in info["metrics"].items():
+                eval_dict[key] = value
+        return eval_dict
+
+    def _preprocess_action(self, action: EnvAction) -> EnvAction:
+        """Delegate to ActionManager when configured; stash raw action for trajectory."""
+        if self._traj_buffer is not None:
+            self._traj_raw_action = action
+        if self.action_manager is not None:
+            return self.action_manager.process_action(action, mode="pre")
+        return self._map_eef_action(super()._preprocess_action(action), to_joint=True)
+
+    def _postprocess_action(self, action):
+        if self.action_manager is not None:
+            return self.action_manager.process_action(action, mode="post")
+        return super()._postprocess_action(self._map_eef_action(action, to_joint=False))
+
+    def _map_eef_action(self, action: EnvAction, to_joint: bool) -> EnvAction:
+        """Map the end-effector entries of a qpos action between [0, 1] and the joint limits.
+
+        See :attr:`EmbodiedEnvCfg.normalized_eef_action`. Other entries and actions without
+        qpos are returned unchanged.
+        """
+        cols = getattr(self, "_eef_action_cols", None)
+        if not cols:
+            return action
+        qpos = action.get("qpos") if isinstance(action, TensorDict) else action
+        if not isinstance(qpos, torch.Tensor):
+            return action
+        ids = [self.active_joint_ids[c] for c in cols]
+        limits = self.robot.body_data.qpos_limits[:, ids, :].to(qpos.device, qpos.dtype)
+        low, span = limits[..., 0], limits[..., 1] - limits[..., 0]
+        if qpos.dim() == 1:
+            low, span = low[0], span[0]
+        out = qpos.clone()
+        if to_joint:
+            out[..., cols] = low + out[..., cols] * span
+        else:
+            out[..., cols] = (out[..., cols] - low) / span
+        if isinstance(action, TensorDict):
+            action = action.clone()
+            action["qpos"] = out
+            return action
+        return out
+
+    def _setup_robot(self, **kwargs) -> Robot:
+        """Setup the robot in the environment.
+
+        Currently, only joint position control is supported. Would be extended to support joint velocity and torque
+            control in the future.
+
+        Returns:
+            Robot: The robot instance added to the scene.
+        """
+        if self.cfg.robot is None:
+            logger.log_error("Robot configuration is not provided.")
+
+        # Initialize the robot based on the configuration.
+        robot: Robot = self.sim.add_robot(self.cfg.robot)
+
+        # Setup active joints for robot to control.
+        if self.cfg.control_parts:
+            if len(self.cfg.active_joint_ids) > 0:
+                logger.log_error(
+                    f"Both control_parts and active_joint_ids are specified in the configuration. Please specify only one of them."
+                )
+
+            # Check env control parts are valid
+            for part_name in self.cfg.control_parts:
+                if part_name not in robot.control_parts:
+                    logger.log_error(
+                        f"Invalid control part: {part_name}. The supported control parts are: {robot.control_parts}"
+                    )
+
+            # Build a per-instance list: ``active_joint_ids`` is a class-level
+            # default, so extending it in place leaks joints into every later
+            # env built in the same process (backport of EmbodiChain #635).
+            self.active_joint_ids = []
+            for part_name in self.cfg.control_parts:
+                self.active_joint_ids.extend(
+                    robot.get_joint_ids(name=part_name, remove_mimic=True)
+                )
+        elif self.cfg.active_joint_ids:
+            # Check env active joint ids are valid
+            for joint_id in self.cfg.active_joint_ids:
+                if joint_id not in robot.active_joint_ids:
+                    logger.log_error(
+                        f"Invalid active joint id: {joint_id}. The supported active joint ids are: {robot.active_joint_ids}"
+                    )
+            self.active_joint_ids = list(self.cfg.active_joint_ids)
+        else:
+            # Use all joints of the robot.
+            self.active_joint_ids = list(range(robot.dof))
+
+        robot.build_pk_serial_chain()
+
+        qpos_limits = (
+            robot.body_data.qpos_limits[0, self.active_joint_ids].cpu().numpy().copy()
+        )
+        self._eef_action_cols = []
+        if self.cfg.normalized_eef_action:
+            eef_ids = set()
+            for part in self.cfg.control_parts or []:
+                if "eef" in part:
+                    eef_ids.update(
+                        int(j)
+                        for j in robot.get_joint_ids(name=part, remove_mimic=True)
+                    )
+            self._eef_action_cols = [
+                i for i, j in enumerate(self.active_joint_ids) if int(j) in eef_ids
+            ]
+            if not self._eef_action_cols:
+                logger.log_error(
+                    "normalized_eef_action is set but no control part named '*eef*' is active."
+                )
+            if self.cfg.actions:
+                logger.log_warning(
+                    "normalized_eef_action is ignored because an ActionManager is configured."
+                )
+                self._eef_action_cols = []
+            qpos_limits[self._eef_action_cols] = [0.0, 1.0]
+        self.single_action_space = gym.spaces.Box(
+            low=qpos_limits[:, 0], high=qpos_limits[:, 1], dtype=np.float32
+        )
+        return robot
+
+    def _setup_sensors(self, **kwargs) -> Dict[str, BaseSensor]:
+        """Setup the sensors in the environment.
+
+        Returns:
+            Dict[str, BaseSensor]: A dictionary mapping sensor UIDs to sensor instances.
+        """
+
+        # TODO: support sensor attachment to the robot.
+
+        sensors = {}
+        for cfg in self.cfg.sensor:
+            sensor = self.sim.add_sensor(cfg)
+            sensors[cfg.uid] = sensor
+        return sensors
+
+    def _setup_lights(self) -> None:
+        """Setup the lights in the environment."""
+        # Set direct lights.
+        for cfg in self.cfg.light.direct:
+            self.sim.add_light(cfg=cfg)
+
+        # Set indirect lights.
+        if self.cfg.light.indirect is not None:
+            if "emission_light" in self.cfg.light.indirect:
+                self.sim.set_emission_light(**self.cfg.light.indirect["emission_light"])
+            if "env_map" in self.cfg.light.indirect:
+                path = get_data_path(self.cfg.light.indirect["env_map"])
+                self.sim.set_indirect_lighting(path)
+
+    def _setup_background(self) -> None:
+        """Setup the static rigid objects in the environment."""
+        for cfg in self.cfg.background:
+            if cfg.body_type == "dynamic":
+                logger.log_error(
+                    f"Background object must be kinematic or static rigid object."
+                )
+            self.sim.add_rigid_object(cfg=cfg)
+
+    def _setup_interactive_objects(self) -> None:
+        """Setup the interactive objects in the environment."""
+
+        for cfg in self.cfg.articulation:
+            self.sim.add_articulation(cfg=cfg)
+
+        for cfg in self.cfg.rigid_object:
+            if cfg.body_type != "dynamic":
+                logger.log_error(
+                    f"Interactive rigid object must be dynamic rigid object."
+                )
+            self.sim.add_rigid_object(cfg=cfg)
+
+        for cfg in self.cfg.rigid_object_group:
+            self.sim.add_rigid_object_group(cfg=cfg)
+
+    def preview_sensor_data(
+        self,
+        name: str,
+        data_type: str = "color",
+        env_ids: int = 0,
+        method: str = "cv2",
+        save: bool = False,
+    ) -> None:
+        """Preview the sensor data by matplotlib
+
+        Note:
+            Currently only support RGB image preview.
+
+        Args:
+            name (str): name of the sensor to preview.
+            data_type (str): type of the sensor data to preview.
+            env_ids (int): index of the arena to preview. Defaults to 0.
+            method (str): method to preview the sensor data. Currently support "plt" and "cv2". Defaults to "cv2".
+            save (bool): whether to save the preview image. Defaults to False.
+        """
+        # TODO: this function need to be improved to support more sensor types and data types.
+
+        sensor = self.get_sensor(name=name)
+
+        if data_type not in sensor.SUPPORTED_DATA_TYPES:
+            logger.log_error(
+                f"Data type '{data_type}' not supported by sensor '{name}'. Supported types: {sensor.SUPPORTED_DATA_TYPES}"
+            )
+
+        sensor.update()
+
+        data = sensor.get_data()
+
+        # TODO: maybe put the preview (visualization) method to the sensor class.
+        if sensor.cfg.sensor_type == "StereoCamera":
+            view = data[data_type][env_ids].cpu().numpy()
+            view_right = data[f"{data_type}_right"][env_ids].cpu().numpy()
+            view = np.concatenate((view, view_right), axis=1)
+        else:
+            view = data[data_type][env_ids].cpu().numpy()
+
+        if method == "cv2":
+            import cv2
+
+            if save:
+                cv2.imwrite(
+                    f"sensor_data_{data_type}.png",
+                    cv2.cvtColor(view, cv2.COLOR_RGB2BGR),
+                )
+            else:
+                window_name = f"sensor_data_{data_type}"
+                height, width = view.shape[:2]
+                cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+                cv2.resizeWindow(window_name, width, height)
+                cv2.imshow(window_name, cv2.cvtColor(view, cv2.COLOR_RGB2BGR))
+                cv2.waitKey(0)
+                cv2.destroyWindow(window_name)
+
+        elif method == "plt":
+            from matplotlib import pyplot as plt
+
+            plt.imshow(view)
+            if save:
+                plt.savefig(f"sensor_data_{data_type}.png")
+                plt.close()
+            else:
+                plt.show()
+
+    def create_demo_action_list(self, *args, **kwargs) -> Sequence[EnvAction] | None:
+        """Create a demonstration action list for the environment.
+
+        This function should be implemented in subclasses to generate a sequence of actions
+        that demonstrate a specific task or behavior within the environment.
+
+        Returns:
+            Sequence[EnvAction] | None: A list of actions if a demonstration is available, otherwise None.
+
+        Note:
+            Subclass outputs are automatically post-processed by the base class:
+            action last-dimension must match ``single_action_space``. If larger,
+            actions are sliced by ``active_joint_ids``; if smaller, ``ValueError``
+            is raised.
+        """
+        raise NotImplementedError(
+            "The method 'create_demo_action_list' must be implemented in subclasses."
+        )
+
+    def save_trajectory(self, path: str, env_ids: Sequence[int] | None = None) -> str:
+        """Save recorded trajectory (states + actions) to a ``.pt`` file.
+
+        Args:
+            path: Destination ``.pt`` file path.
+            env_ids: Env indices to save (default: all). Each saved env's actual
+                recorded length is stored in ``meta["lengths"]``.
+
+        Raises:
+            RuntimeError: If trajectory recording was never enabled.
+        """
+        if self._traj_buffer is None:
+            raise RuntimeError(
+                "Trajectory recording is not enabled (set cfg.record_trajectory=True)."
+            )
+        if env_ids is None:
+            env_ids = list(range(self.num_envs))
+        env_ids_t = torch.as_tensor(list(env_ids), dtype=torch.long, device=self.device)
+        lengths = self._traj_steps[env_ids_t]
+        max_len = int(lengths.max().item()) if len(env_ids) > 0 else 0
+        sub = self._traj_buffer[env_ids_t]
+        states = sub["states"][:, :max_len].clone()
+        actions = sub["actions"][:, :max_len].clone()
+        meta = {
+            "lengths": lengths.tolist(),
+            "num_steps": max_len,
+            "num_envs": int(len(env_ids)),
+            "dt": float(self.sim_cfg.physics_dt),
+            "active_joint_ids": list(self.active_joint_ids),
+            "robot_uid": self.robot.uid,
+            "robot_dof": int(self.robot.dof),
+            "articulation_uids": list(self.sim._articulations.keys()),
+            "articulation_dofs": {
+                uid: int(art.dof) for uid, art in self.sim._articulations.items()
+            },
+            "rigid_object_uids": list(self.sim._rigid_objects.keys()),
+            "env_ids": [int(e) for e in env_ids],
+        }
+        torch.save({"states": states, "actions": actions, "meta": meta}, path)
+        return path
+
+    def _save_trajectory_for_env(self, env_id: int) -> str | None:
+        """Auto-save one env's trajectory (best-effort; never crashes the episode)."""
+        if self._traj_buffer is None or not self.cfg.trajectory_auto_save:
+            return None
+        if int(self._traj_steps[env_id].item()) == 0:
+            return None
+        try:
+            base = self.cfg.trajectory_save_dir
+            if base is None:
+                base = os.path.join(
+                    EMBODICHAIN_DEFAULT_DATA_ROOT, "trajectories", self._traj_run_id
+                )
+            os.makedirs(base, exist_ok=True)
+            path = os.path.join(
+                base, f"traj_env{env_id}_{self._traj_save_count:06d}.pt"
+            )
+            self._traj_save_count += 1
+            return self.save_trajectory(path, env_ids=[env_id])
+        except OSError as e:
+            logger.log_warning(
+                f"Auto-save failed for env {env_id} ({e}); skipping. "
+                "Use save_trajectory(path) explicitly to surface IO errors."
+            )
+            return None
+
+    def close(self) -> None:
+        """Close the environment and release resources."""
+        if self._traj_buffer is not None and self.cfg.trajectory_auto_save:
+            for env_id in range(self.num_envs):
+                self._save_trajectory_for_env(env_id)
+        # Finalize dataset if present
+        if self.dataset_manager:
+            self.dataset_manager.finalize()
+
+        # Report before sim.destroy(): destroy() exits the process without
+        # returning to Python, so the report must be flushed first.
+        self._profiler.report()
+        self.sim.destroy()

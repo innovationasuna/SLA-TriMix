@@ -1,0 +1,45 @@
+{
+  "boxes": {
+    "cabinet": [
+      0.465,
+      0.58,
+      -0.21,
+      0.045
+    ],
+    "tomato": [
+      0.365,
+      0.67,
+      0.13,
+      0.29
+    ]
+  },
+  "cell_index": "row_x * 3 + column_y",
+  "object_points": {
+    "cabinet": "closed handle beam centre (right grasp point)",
+    "tomato": "tomato centre (left grasp point)"
+  },
+  "visibility_rule": {
+    "cameras": 200,
+    "min": 0.6,
+    "items": [
+      "closed handle beam",
+      "receiving region (64 mm square at the inner wall top around the real median release)",
+      "tomato at its start"
+    ]
+  },
+  "tomato_cabinet_gap": 0.06,
+  "real_coverage": {
+    "source": "clean60 real_events_v2.csv",
+    "count": 60,
+    "cabinet": 60,
+    "tomato": 60
+  },
+  "source": "boxes kept from the previous grid9 (round 2 scan); to be re-checked with the demo-replay expert (placement sample, plan only)",
+  "handle_heights_cm": [
+    8.25,
+    8.75,
+    9.25,
+    9.75
+  ],
+  "handle_heights_note": "beam centre above the table at cabinet scale 1 (real height 8.25 and 0.5 / 1.0 / 1.5 cm higher), uniform per episode; +2.0 cm left out (fingers 1.6-5.4 mm from the cabinet), -0.5 cm does not sit on the panel"
+}

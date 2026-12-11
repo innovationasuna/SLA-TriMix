@@ -1,0 +1,34 @@
+# SLA policy evaluation (client of sla_server.py; started by policy/sla_sim/eval.sh)
+# Same evaluation settings as policy/pi05/deploy_policy.yml.
+
+# ------------------------------------------------------------------
+# Basic experiment configuration (Each policy must be retained.)
+# ------------------------------------------------------------------
+policy_name: sla_sim
+task_name: null
+setting: null
+model_name: null
+seed: 0
+max_episodes: 20
+max_steps: 1000 # Maximum environment steps per episode. Effective limit is max(deploy_config.max_steps, gym_config.max_episode_steps).
+headless: false
+pytorch_device: cpu
+filter_dataset_saving: true
+eval_video_log: true
+eval_video_obs_keys:
+  - cam_high
+  - cam_right_wrist
+  - cam_left_wrist
+eval_expert_check: true
+# Episode seeds (scripts/eval_seed_bank.py): "fixed" builds 100 expert-feasible seeds once
+# (seed_banks/<task>/<setting>.json) and replays them in order; "random" draws a fresh set.
+eval_seed_mode: fixed
+eval_seed_bank_dir: null
+eval_seed_bank_only: false
+
+# ------------------------------------------------------------------
+# Policy-related parameters, used by get_model()
+# ------------------------------------------------------------------
+server_host: 127.0.0.1
+server_port: null # set by eval.sh
+pi0_step: 10 # actions executed per inference (same as the pi0.5 evaluations)

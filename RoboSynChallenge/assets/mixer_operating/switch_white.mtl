@@ -1,0 +1,4 @@
+newmtl switch_white
+Kd 0.82 0.83 0.79
+Ks 0.05 0.05 0.05
+Ns 20

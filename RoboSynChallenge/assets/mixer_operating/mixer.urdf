@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="mixer_operating">
+  <link name="mixer_base">
+    <inertial>
+      <origin xyz="0 0 0.04" />
+      <mass value="5" />
+      <inertia ixx="0.024" ixy="0" ixz="0" iyy="0.04" iyz="0" izz="0.055" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="body.obj" />
+      </geometry>
+    </visual>
+    <collision name="body_recess_0">
+      <geometry>
+        <mesh filename="body_collision_0.obj" />
+      </geometry>
+    </collision>
+    <collision name="body_recess_1">
+      <geometry>
+        <mesh filename="body_collision_1.obj" />
+      </geometry>
+    </collision>
+    <collision name="body_recess_2">
+      <geometry>
+        <mesh filename="body_collision_2.obj" />
+      </geometry>
+    </collision>
+    <collision name="body_recess_3">
+      <geometry>
+        <mesh filename="body_collision_3.obj" />
+      </geometry>
+    </collision>
+    <collision name="body_recess_4">
+      <geometry>
+        <mesh filename="body_collision_4.obj" />
+      </geometry>
+    </collision>
+    <collision name="frame_end_minus">
+      <origin xyz="-0.06525000184774399 0.10222499817609787 0.04600000008940697" />
+      <geometry>
+        <box size="0.001500000013038516 0.0035500000230968 0.01899999938905239" />
+      </geometry>
+    </collision>
+    <collision name="frame_end_plus">
+      <origin xyz="-0.01874999888241291 0.10222499817609787 0.04600000008940697" />
+      <geometry>
+        <box size="0.001500000013038516 0.0035500000230968 0.01899999938905239" />
+      </geometry>
+    </collision>
+    <collision name="frame_edge_low">
+      <origin xyz="-0.041999999433755875 0.10222499817609787 0.03725000098347664" />
+      <geometry>
+        <box size="0.04500000178813934 0.0035500000230968 0.001500000013038516" />
+      </geometry>
+    </collision>
+    <collision name="frame_edge_high">
+      <origin xyz="-0.041999999433755875 0.10222499817609787 0.054749999195337296" />
+      <geometry>
+        <box size="0.04500000178813934 0.0035500000230968 0.001500000013038516" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="switch">
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="0.002" />
+      <inertia ixx="3.4826666666666675e-08" ixy="0" ixz="0" iyy="3.5533333333333326e-07" iyz="0" izz="3.248266666666666e-07" />
+    </inertial>
+    <visual name="rocker_white">
+      <geometry>
+        <mesh filename="switch_white.obj" />
+      </geometry>
+      <material name="switch_white">
+        <color rgba="0.82 0.83 0.79 1" />
+      </material>
+    </visual>
+    <visual name="rocker_mark">
+      <geometry>
+        <mesh filename="switch_mark.obj" />
+      </geometry>
+      <material name="switch_red">
+        <color rgba="0.75 0.08 0.06 1" />
+      </material>
+    </visual>
+    <visual name="rocker_dark">
+      <geometry>
+        <mesh filename="switch_dark.obj" />
+      </geometry>
+      <material name="switch_dark">
+        <color rgba="0.025 0.029 0.027 1" />
+      </material>
+    </visual>
+    <collision name="rocker_thin_box">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.044 0.0036 0.014" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="toggle" type="revolute">
+    <parent link="mixer_base" />
+    <child link="switch" />
+    <origin xyz="-0.042 0.1008 0.046" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.4188790204786391" upper="0.4188790204786391" effort="0.3" velocity="3" />
+    <dynamics damping="0.008" friction="0.004" />
+  </joint>
+  <link name="decor_0">
+    <visual>
+      <geometry>
+        <mesh filename="top_patch.obj" />
+      </geometry>
+      <material name="top_gray">
+        <color rgba="0.72 0.73 0.69 1" />
+      </material>
+    </visual>
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001" />
+    </inertial>
+  </link>
+  <joint name="decor_0_fixed" type="fixed">
+    <parent link="mixer_base" />
+    <child link="decor_0" />
+  </joint>
+  <link name="decor_1">
+    <visual>
+      <geometry>
+        <mesh filename="top_markings.obj" />
+      </geometry>
+      <material name="mark_black">
+        <color rgba="0.02 0.025 0.02 1" />
+      </material>
+    </visual>
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001" />
+    </inertial>
+  </link>
+  <joint name="decor_1_fixed" type="fixed">
+    <parent link="mixer_base" />
+    <child link="decor_1" />
+  </joint>
+  <link name="decor_2">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001" />
+    </inertial>
+    <visual name="switch_mount">
+      <geometry>
+        <mesh filename="switch_mount_white.obj" />
+      </geometry>
+      <material name="mount_white">
+        <color rgba="0.82 0.83 0.79 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="decor_2_fixed" type="fixed">
+    <parent link="mixer_base" />
+    <child link="decor_2" />
+  </joint>
+  <link name="decor_3">
+    <inertial>
+      <mass value="0.0001" />
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001" />
+    </inertial>
+    <visual name="switch_recess">
+      <geometry>
+        <mesh filename="switch_mount_dark.obj" />
+      </geometry>
+      <material name="recess_dark">
+        <color rgba="0.025 0.029 0.027 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="decor_3_fixed" type="fixed">
+    <parent link="mixer_base" />
+    <child link="decor_3" />
+  </joint>
+</robot>

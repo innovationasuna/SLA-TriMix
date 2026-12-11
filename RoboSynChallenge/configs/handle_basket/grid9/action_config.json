@@ -1,0 +1,89 @@
+{
+  "python_expert": {
+    "name": "grid9",
+    "expert": {
+      "planner": "demo_replay",
+      "R_put_max_disp": 0.36,
+      "precheck_tries": 0,
+      "R_release_h": [
+        0.007,
+        0.034
+      ],
+      "R_release_gap": [
+        0.0,
+        0.005
+      ],
+      "R_put_inset": 0.03,
+      "R_put_min_disp": 0.18,
+      "demo_exclude": {
+        "right": [
+          22,
+          32,
+          36
+        ]
+      }
+    },
+    "accept": {
+      "len": 620
+    },
+    "plan_attempts": 2,
+    "cam_check": {
+      "black_max": 0.2,
+      "max_redraw": 5,
+      "redraw": {
+        "cam_left_wrist": {
+          "pos_range": [
+            [
+              -0.005,
+              -0.005,
+              0.0
+            ],
+            [
+              0.005,
+              0.005,
+              0.005
+            ]
+          ],
+          "euler_range": [
+            [
+              -0.026,
+              -0.026,
+              -0.026
+            ],
+            [
+              0.026,
+              0.026,
+              0.026
+            ]
+          ]
+        },
+        "cam_right_wrist": {
+          "pos_range": [
+            [
+              -0.005,
+              -0.005,
+              0.0
+            ],
+            [
+              0.005,
+              0.005,
+              0.005
+            ]
+          ],
+          "euler_range": [
+            [
+              -0.026,
+              -0.026,
+              -0.026
+            ],
+            [
+              0.026,
+              0.026,
+              0.026
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1041 @@
+{
+  "schema_version": 1,
+  "units": "m",
+  "up_axis": "z",
+  "origin": "bottom_center",
+  "base_commit": "7c97af04",
+  "bottles": [
+    {
+      "id": "ganten",
+      "name": "\u767e\u5c81\u5c71\u7ecf\u5178570mL\u5916\u5f62\u91cd\u5efa\uff08\u5bb9\u91cf\u63a8\u65ad\uff09",
+      "meshes": {
+        "body": "meshes/ganten/body.ply",
+        "cap": "meshes/ganten/cap.ply",
+        "label": "meshes/ganten/label.ply"
+      },
+      "visual_glb": "meshes/ganten/visual.glb",
+      "visual_parts_glb": {
+        "body": "meshes/ganten/body.glb",
+        "cap": "meshes/ganten/cap.glb",
+        "label": "meshes/ganten/label.glb"
+      },
+      "materials": {
+        "body": {
+          "base_color": [
+            0.94,
+            0.975,
+            1,
+            1
+          ],
+          "roughness": 0.065,
+          "metallic": 0,
+          "ior": 1.47,
+          "material_type": "BSDF"
+        },
+        "cap": {
+          "base_color": [
+            0.94,
+            0.94,
+            0.91,
+            1
+          ],
+          "roughness": 0.32,
+          "metallic": 0,
+          "material_type": "BRDF"
+        },
+        "label": {
+          "base_color": [
+            0.87,
+            0.88,
+            0.92,
+            1
+          ],
+          "base_color_texture": null,
+          "roughness": 0.52,
+          "metallic": 0,
+          "material_type": "BRDF"
+        }
+      },
+      "height_m": 0.22,
+      "mouth": {
+        "center_m": [
+          0,
+          0,
+          0.21
+        ],
+        "center_z_m": 0.21,
+        "inner_diameter_m": 0.0271
+      },
+      "grip": {
+        "z_range_m": [
+          0.07,
+          0.125
+        ],
+        "outer_diameter_m": 0.0543,
+        "measurement_z_m": 0.0975,
+        "axis": "y",
+        "yaw_rad": 0
+      },
+      "center_of_mass_m": [
+        -1.887093638149857e-18,
+        -4.48220139767562e-18,
+        0.0990634891122092
+      ],
+      "center_of_mass_method": "geometry estimate: PET body 1390, hollow PP cap 900, label 1000 kg/m3; density weighted, total mass normalized to inherited 25g; no liquid; not measured",
+      "mass_kg": 0.025,
+      "wall_thickness_m": 0.00045,
+      "base_thickness_m": 0.0012,
+      "collision": {
+        "method": "explicit_axial_convex_hulls",
+        "hulls": [
+          "meshes/ganten/collision_00.ply",
+          "meshes/ganten/collision_01.ply",
+          "meshes/ganten/collision_02.ply",
+          "meshes/ganten/collision_03.ply",
+          "meshes/ganten/collision_04.ply",
+          "meshes/ganten/collision_05.ply",
+          "meshes/ganten/collision_06.ply",
+          "meshes/ganten/collision_07.ply",
+          "meshes/ganten/collision_08.ply",
+          "meshes/ganten/collision_09.ply",
+          "meshes/ganten/collision_10.ply",
+          "meshes/ganten/collision_11.ply",
+          "meshes/ganten/collision_12.ply",
+          "meshes/ganten/collision_cap.ply"
+        ],
+        "recommended_convex_hull_count": 14,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "static_friction": 0.8,
+        "dynamic_friction": 0.6,
+        "compound_obj": "meshes/ganten/collision.obj",
+        "gripper_rest_offset_m": 5e-05,
+        "gripper_contact_offset_m": 0.001
+      },
+      "mesh_checks": {
+        "body": {
+          "vertices": 7682,
+          "triangles": 15360,
+          "watertight": true,
+          "volume_m3": 1.882920287233721e-05,
+          "bounds_m": [
+            [
+              -0.02969999983906746,
+              -0.028850510716438293,
+              0.0
+            ],
+            [
+              0.02969999983906746,
+              0.028850510716438293,
+              0.20999999344348907
+            ]
+          ]
+        },
+        "cap": {
+          "vertices": 2304,
+          "triangles": 4608,
+          "watertight": true,
+          "volume_m3": 2.647603565192198e-06,
+          "bounds_m": [
+            [
+              -0.016499999910593033,
+              -0.016499999910593033,
+              0.20200000703334808
+            ],
+            [
+              0.016499999910593033,
+              0.016499999910593033,
+              0.2199999988079071
+            ]
+          ]
+        },
+        "label": {
+          "vertices": 2312,
+          "triangles": 4608,
+          "watertight": true,
+          "volume_m3": 6.523372000824704e-07,
+          "bounds_m": [
+            [
+              -0.02985999919474125,
+              -0.028992820531129837,
+              0.10999999940395355
+            ],
+            [
+              0.02985999919474125,
+              0.028992820531129837,
+              0.1899999976158142
+            ]
+          ]
+        }
+      },
+      "validation": {
+        "bottle": "ganten",
+        "finger_gap_m": null,
+        "expected_diameter_m": 0.0543,
+        "error_m": null,
+        "passed": false,
+        "measurement_z_m": 0.0975,
+        "final_pose": null,
+        "gap_range_last_04s_m": null,
+        "gpu_id": null,
+        "cpu_affinity": null,
+        "method": "geometry readback and 56 axial sections x 36 yaw directions; no new physics run",
+        "sim_dt_s": null,
+        "close_seconds": null,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "convex_hulls": 14,
+        "status": "geometry_passed_physics_not_run",
+        "visual_reviewed": true,
+        "result_file": "validation.json",
+        "grip_trace": null,
+        "renders": {
+          "product_top": "\u9876\u90e8\u89c6\u89d2\u56db\u65b9\u5bf9\u7167.png",
+          "product_side": "\u6b63\u4fa7\u9762\u5c3a\u5bf8\u56db\u65b9\u5bf9\u7167.png",
+          "grip": "\u8155\u90e8\u5939\u6301\u56db\u65b9\u5bf9\u7167.png"
+        },
+        "accepted_at": null
+      }
+    },
+    {
+      "id": "cylinder",
+      "name": "\u76f4\u7b52\u5706\u74f6",
+      "meshes": {
+        "body": "meshes/cylinder/body.ply",
+        "cap": "meshes/cylinder/cap.ply",
+        "label": "meshes/cylinder/label.ply"
+      },
+      "visual_glb": "meshes/cylinder/visual.glb",
+      "visual_parts_glb": {
+        "body": "meshes/cylinder/body.glb",
+        "cap": "meshes/cylinder/cap.glb",
+        "label": "meshes/cylinder/label.glb"
+      },
+      "materials": {
+        "body": {
+          "base_color": [
+            0.97,
+            0.99,
+            1.0,
+            1
+          ],
+          "roughness": 0.005,
+          "metallic": 0,
+          "ior": 1.47,
+          "material_type": "BSDF"
+        },
+        "cap": {
+          "base_color": [
+            0.025,
+            0.18,
+            0.65,
+            1
+          ],
+          "roughness": 0.4,
+          "metallic": 0,
+          "material_type": "BRDF"
+        },
+        "label": {
+          "base_color": [
+            0.025,
+            0.3,
+            0.72,
+            1
+          ],
+          "base_color_texture": null,
+          "roughness": 0.65,
+          "metallic": 0,
+          "material_type": "BRDF"
+        }
+      },
+      "height_m": 0.235,
+      "mouth": {
+        "center_m": [
+          0,
+          0,
+          0.224
+        ],
+        "center_z_m": 0.224,
+        "inner_diameter_m": 0.0271
+      },
+      "grip": {
+        "z_range_m": [
+          0.065,
+          0.13
+        ],
+        "outer_diameter_m": 0.054,
+        "measurement_z_m": 0.0975,
+        "axis": "y",
+        "yaw_rad": 0
+      },
+      "center_of_mass_m": [
+        -5.632586750712332e-18,
+        7.425732345508393e-18,
+        0.12820303053033788
+      ],
+      "center_of_mass_method": "body+cap closed material volumes, uniform density, excludes thin label; not measured mass",
+      "mass_kg": 0.025,
+      "wall_thickness_m": 0.00045,
+      "base_thickness_m": 0.0012,
+      "collision": {
+        "method": "explicit_axial_convex_hulls",
+        "hulls": [
+          "meshes/cylinder/collision_00.ply",
+          "meshes/cylinder/collision_01.ply",
+          "meshes/cylinder/collision_02.ply",
+          "meshes/cylinder/collision_03.ply",
+          "meshes/cylinder/collision_04.ply",
+          "meshes/cylinder/collision_cap.ply"
+        ],
+        "recommended_convex_hull_count": 6,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "static_friction": 0.8,
+        "dynamic_friction": 0.6,
+        "compound_obj": "meshes/cylinder/collision.obj",
+        "gripper_rest_offset_m": 5e-05,
+        "gripper_contact_offset_m": 0.001
+      },
+      "mesh_checks": {
+        "body": {
+          "vertices": 3360,
+          "triangles": 6720,
+          "watertight": true,
+          "volume_m3": 2.1869806594906525e-05,
+          "bounds_m": [
+            [
+              -0.027000000700354576,
+              -0.027000000700354576,
+              0.0
+            ],
+            [
+              0.027000000700354576,
+              0.027000000700354576,
+              0.2240000069141388
+            ]
+          ]
+        },
+        "cap": {
+          "vertices": 1152,
+          "triangles": 2300,
+          "watertight": true,
+          "volume_m3": 1.0732368563288089e-05,
+          "bounds_m": [
+            [
+              -0.01640000008046627,
+              -0.01640000008046627,
+              0.22200000286102295
+            ],
+            [
+              0.01640000008046627,
+              0.01640000008046627,
+              0.23499999940395355
+            ]
+          ]
+        },
+        "label": {
+          "vertices": 960,
+          "triangles": 1920,
+          "watertight": true,
+          "volume_m3": 6.255039540916661e-07,
+          "bounds_m": [
+            [
+              -0.027149999514222145,
+              -0.027149999514222145,
+              0.1379999965429306
+            ],
+            [
+              0.027149999514222145,
+              0.027149999514222145,
+              0.18400000035762787
+            ]
+          ]
+        }
+      },
+      "validation": {
+        "bottle": "cylinder",
+        "finger_gap_m": 0.05196467228233814,
+        "expected_diameter_m": 0.054,
+        "error_m": -0.002035327717661857,
+        "passed": false,
+        "measurement_z_m": 0.0975,
+        "final_pose": [
+          3.2525658753002062e-06,
+          -0.0005909053143113852,
+          0.00010555237531661987,
+          1.0,
+          -0.00011420710507081822,
+          2.1376159565988928e-05,
+          -2.710216722334735e-05
+        ],
+        "gap_range_last_04s_m": [
+          0.05196390114724636,
+          0.051964739337563515
+        ],
+        "gpu_id": 1,
+        "cpu_affinity": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "method": "V100 original finger collision meshes, two independently driven original prismatic joints; sum q7+q8, free dynamic bottle on table",
+        "sim_dt_s": 0.002,
+        "close_seconds": 2.0,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "convex_hulls": 6,
+        "status": "geometry_passed_physics_not_rerun",
+        "visual_reviewed": true,
+        "result_file": "renders/cylinder/result.json",
+        "grip_trace": "renders/cylinder/grip_trace.csv",
+        "renders": {
+          "product_top": "renders/cylinder/product_top.png",
+          "product_side": "renders/cylinder/product_side.png",
+          "grip": "renders/cylinder/grip.png"
+        },
+        "accepted_at": "2026-11-11T22:04:35.996162+00:00"
+      }
+    },
+    {
+      "id": "waist",
+      "name": "\u8170\u7ebf\u8fd0\u52a8\u74f6",
+      "meshes": {
+        "body": "meshes/waist/body.ply",
+        "cap": "meshes/waist/cap.ply",
+        "label": "meshes/waist/label.ply"
+      },
+      "visual_glb": "meshes/waist/visual.glb",
+      "visual_parts_glb": {
+        "body": "meshes/waist/body.glb",
+        "cap": "meshes/waist/cap.glb",
+        "label": "meshes/waist/label.glb"
+      },
+      "materials": {
+        "body": {
+          "base_color": [
+            0.97,
+            0.99,
+            1.0,
+            1
+          ],
+          "roughness": 0.005,
+          "metallic": 0,
+          "ior": 1.47,
+          "material_type": "BSDF"
+        },
+        "cap": {
+          "base_color": [
+            0.08,
+            0.45,
+            0.12,
+            1
+          ],
+          "roughness": 0.4,
+          "metallic": 0,
+          "material_type": "BRDF"
+        },
+        "label": {
+          "base_color": [
+            0.06,
+            0.55,
+            0.28,
+            1
+          ],
+          "base_color_texture": null,
+          "roughness": 0.65,
+          "metallic": 0,
+          "material_type": "BRDF"
+        }
+      },
+      "height_m": 0.225,
+      "mouth": {
+        "center_m": [
+          0,
+          0,
+          0.214
+        ],
+        "center_z_m": 0.214,
+        "inner_diameter_m": 0.0271
+      },
+      "grip": {
+        "z_range_m": [
+          0.075,
+          0.125
+        ],
+        "outer_diameter_m": 0.052,
+        "measurement_z_m": 0.1,
+        "axis": "y",
+        "yaw_rad": 0
+      },
+      "center_of_mass_m": [
+        9.059303662192643e-18,
+        3.5745711120858766e-19,
+        0.10883523062576865
+      ],
+      "center_of_mass_method": "body+cap closed material volumes, uniform density, excludes thin label; not measured mass",
+      "mass_kg": 0.025,
+      "wall_thickness_m": 0.00045,
+      "base_thickness_m": 0.0012,
+      "collision": {
+        "method": "explicit_axial_convex_hulls",
+        "hulls": [
+          "meshes/waist/collision_00.ply",
+          "meshes/waist/collision_01.ply",
+          "meshes/waist/collision_02.ply",
+          "meshes/waist/collision_03.ply",
+          "meshes/waist/collision_04.ply",
+          "meshes/waist/collision_05.ply",
+          "meshes/waist/collision_06.ply",
+          "meshes/waist/collision_07.ply",
+          "meshes/waist/collision_08.ply",
+          "meshes/waist/collision_09.ply",
+          "meshes/waist/collision_cap.ply"
+        ],
+        "recommended_convex_hull_count": 11,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "static_friction": 0.8,
+        "dynamic_friction": 0.6,
+        "compound_obj": "meshes/waist/collision.obj",
+        "gripper_rest_offset_m": 5e-05,
+        "gripper_contact_offset_m": 0.001
+      },
+      "mesh_checks": {
+        "body": {
+          "vertices": 4320,
+          "triangles": 8640,
+          "watertight": true,
+          "volume_m3": 2.620433403523169e-05,
+          "bounds_m": [
+            [
+              -0.03200000151991844,
+              -0.03200000151991844,
+              0.0
+            ],
+            [
+              0.03200000151991844,
+              0.03200000151991844,
+              0.21400000154972076
+            ]
+          ]
+        },
+        "cap": {
+          "vertices": 1152,
+          "triangles": 2300,
+          "watertight": true,
+          "volume_m3": 1.0732368414033489e-05,
+          "bounds_m": [
+            [
+              -0.01640000008046627,
+              -0.01640000008046627,
+              0.21199999749660492
+            ],
+            [
+              0.01640000008046627,
+              0.01640000008046627,
+              0.22499999403953552
+            ]
+          ]
+        },
+        "label": {
+          "vertices": 960,
+          "triangles": 1920,
+          "watertight": true,
+          "volume_m3": 5.432627482953638e-07,
+          "bounds_m": [
+            [
+              -0.031150000169873238,
+              -0.031150000169873238,
+              0.13500000536441803
+            ],
+            [
+              0.031150000169873238,
+              0.031150000169873238,
+              0.17000000178813934
+            ]
+          ]
+        }
+      },
+      "validation": {
+        "bottle": "waist",
+        "finger_gap_m": 0.05017924215644598,
+        "expected_diameter_m": 0.052,
+        "error_m": -0.0018207578435540175,
+        "passed": false,
+        "measurement_z_m": 0.1,
+        "final_pose": [
+          9.000859790830873e-08,
+          -8.529896149411798e-07,
+          0.00010183453559875488,
+          1.0,
+          -2.9306045689736493e-05,
+          4.1729184886207804e-05,
+          -5.3671769819629844e-06
+        ],
+        "gap_range_last_04s_m": [
+          0.05017923004925251,
+          0.0501792561262846
+        ],
+        "gpu_id": 1,
+        "cpu_affinity": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "method": "V100 original finger collision meshes, two independently driven original prismatic joints; sum q7+q8, free dynamic bottle on table",
+        "sim_dt_s": 0.002,
+        "close_seconds": 2.0,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "convex_hulls": 11,
+        "status": "geometry_passed_physics_not_rerun",
+        "visual_reviewed": true,
+        "result_file": "renders/waist/result.json",
+        "grip_trace": "renders/waist/grip_trace.csv",
+        "renders": {
+          "product_top": "renders/waist/product_top.png",
+          "product_side": "renders/waist/product_side.png",
+          "grip": "renders/waist/grip.png"
+        },
+        "accepted_at": "2026-11-11T22:04:36.486926+00:00"
+      }
+    },
+    {
+      "id": "square",
+      "name": "\u5706\u89d2\u65b9\u80a9\u74f6",
+      "meshes": {
+        "body": "meshes/square/body.ply",
+        "cap": "meshes/square/cap.ply",
+        "label": "meshes/square/label.ply"
+      },
+      "visual_glb": "meshes/square/visual.glb",
+      "visual_parts_glb": {
+        "body": "meshes/square/body.glb",
+        "cap": "meshes/square/cap.glb",
+        "label": "meshes/square/label.glb"
+      },
+      "materials": {
+        "body": {
+          "base_color": [
+            0.97,
+            0.99,
+            1.0,
+            1
+          ],
+          "roughness": 0.005,
+          "metallic": 0,
+          "ior": 1.47,
+          "material_type": "BSDF"
+        },
+        "cap": {
+          "base_color": [
+            0.95,
+            0.38,
+            0.025,
+            1
+          ],
+          "roughness": 0.4,
+          "metallic": 0,
+          "material_type": "BRDF"
+        },
+        "label": {
+          "base_color": [
+            0.92,
+            0.39,
+            0.04,
+            1
+          ],
+          "base_color_texture": null,
+          "roughness": 0.65,
+          "metallic": 0,
+          "material_type": "BRDF"
+        }
+      },
+      "height_m": 0.21,
+      "mouth": {
+        "center_m": [
+          0,
+          0,
+          0.199
+        ],
+        "center_z_m": 0.199,
+        "inner_diameter_m": 0.0271
+      },
+      "grip": {
+        "z_range_m": [
+          0.065,
+          0.125
+        ],
+        "outer_diameter_m": 0.058,
+        "measurement_z_m": 0.095,
+        "axis": "y",
+        "yaw_rad": 0
+      },
+      "center_of_mass_m": [
+        2.781914091476646e-14,
+        8.277606223140569e-14,
+        0.10210712674084811
+      ],
+      "center_of_mass_method": "body+cap closed material volumes, uniform density, excludes thin label; not measured mass",
+      "mass_kg": 0.025,
+      "wall_thickness_m": 0.00045,
+      "base_thickness_m": 0.0012,
+      "collision": {
+        "method": "explicit_axial_convex_hulls",
+        "hulls": [
+          "meshes/square/collision_00.ply",
+          "meshes/square/collision_01.ply",
+          "meshes/square/collision_02.ply",
+          "meshes/square/collision_03.ply",
+          "meshes/square/collision_04.ply",
+          "meshes/square/collision_cap.ply"
+        ],
+        "recommended_convex_hull_count": 6,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "static_friction": 0.8,
+        "dynamic_friction": 0.6,
+        "compound_obj": "meshes/square/collision.obj",
+        "gripper_rest_offset_m": 5e-05,
+        "gripper_contact_offset_m": 0.001
+      },
+      "mesh_checks": {
+        "body": {
+          "vertices": 3168,
+          "triangles": 6336,
+          "watertight": true,
+          "volume_m3": 2.776355293146908e-05,
+          "bounds_m": [
+            [
+              -0.028999999165534973,
+              -0.028999999165534973,
+              0.0
+            ],
+            [
+              0.028999999165534973,
+              0.028999999165534973,
+              0.19900000095367432
+            ]
+          ]
+        },
+        "cap": {
+          "vertices": 1152,
+          "triangles": 2300,
+          "watertight": true,
+          "volume_m3": 1.0732368374846474e-05,
+          "bounds_m": [
+            [
+              -0.01640000008046627,
+              -0.01640000008046627,
+              0.19699999690055847
+            ],
+            [
+              0.01640000008046627,
+              0.01640000008046627,
+              0.20999999344348907
+            ]
+          ]
+        },
+        "label": {
+          "vertices": 960,
+          "triangles": 1920,
+          "watertight": true,
+          "volume_m3": 6.035443984357807e-07,
+          "bounds_m": [
+            [
+              -0.02914999984204769,
+              -0.02914999984204769,
+              0.13300000131130219
+            ],
+            [
+              0.02914999984204769,
+              0.02914999984204769,
+              0.1679999977350235
+            ]
+          ]
+        }
+      },
+      "validation": {
+        "bottle": "square",
+        "finger_gap_m": 0.05733203887939453,
+        "expected_diameter_m": 0.058,
+        "error_m": -0.0006679611206054717,
+        "passed": false,
+        "measurement_z_m": 0.095,
+        "final_pose": [
+          -4.504696335061453e-06,
+          3.6680736229754984e-05,
+          0.00011292845010757446,
+          0.9999998807907104,
+          -0.0003048839862458408,
+          2.954798674181802e-06,
+          0.00011242848268011585
+        ],
+        "gap_range_last_04s_m": [
+          0.057332027703523636,
+          0.057332055643200874
+        ],
+        "gpu_id": 1,
+        "cpu_affinity": [
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "method": "V100 original finger collision meshes, two independently driven original prismatic joints; sum q7+q8, free dynamic bottle on table",
+        "sim_dt_s": 0.002,
+        "close_seconds": 2.0,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "convex_hulls": 6,
+        "status": "geometry_passed_physics_not_rerun",
+        "visual_reviewed": true,
+        "result_file": "renders/square/result.json",
+        "grip_trace": "renders/square/grip_trace.csv",
+        "renders": {
+          "product_top": "renders/square/product_top.png",
+          "product_side": "renders/square/product_side.png",
+          "grip": "renders/square/grip.png"
+        },
+        "accepted_at": "2026-11-11T22:04:36.977546+00:00"
+      }
+    },
+    {
+      "id": "squat",
+      "name": "\u77ee\u80d6\u5706\u74f6",
+      "meshes": {
+        "body": "meshes/squat/body.ply",
+        "cap": "meshes/squat/cap.ply",
+        "label": "meshes/squat/label.ply"
+      },
+      "visual_glb": "meshes/squat/visual.glb",
+      "visual_parts_glb": {
+        "body": "meshes/squat/body.glb",
+        "cap": "meshes/squat/cap.glb",
+        "label": "meshes/squat/label.glb"
+      },
+      "materials": {
+        "body": {
+          "base_color": [
+            0.97,
+            0.99,
+            1.0,
+            1
+          ],
+          "roughness": 0.005,
+          "metallic": 0,
+          "ior": 1.47,
+          "material_type": "BSDF"
+        },
+        "cap": {
+          "base_color": [
+            0.39,
+            0.07,
+            0.6,
+            1
+          ],
+          "roughness": 0.4,
+          "metallic": 0,
+          "material_type": "BRDF"
+        },
+        "label": {
+          "base_color": [
+            0.52,
+            0.09,
+            0.58,
+            1
+          ],
+          "base_color_texture": null,
+          "roughness": 0.65,
+          "metallic": 0,
+          "material_type": "BRDF"
+        }
+      },
+      "height_m": 0.185,
+      "mouth": {
+        "center_m": [
+          0,
+          0,
+          0.174
+        ],
+        "center_z_m": 0.174,
+        "inner_diameter_m": 0.029099999999999997
+      },
+      "grip": {
+        "z_range_m": [
+          0.055,
+          0.105
+        ],
+        "outer_diameter_m": 0.068,
+        "measurement_z_m": 0.08,
+        "axis": "y",
+        "yaw_rad": 0
+      },
+      "center_of_mass_m": [
+        3.64969774573628e-18,
+        -6.843183273255525e-18,
+        0.08892223955238938
+      ],
+      "center_of_mass_method": "body+cap closed material volumes, uniform density, excludes thin label; not measured mass",
+      "mass_kg": 0.025,
+      "wall_thickness_m": 0.00045,
+      "base_thickness_m": 0.0012,
+      "collision": {
+        "method": "explicit_axial_convex_hulls",
+        "hulls": [
+          "meshes/squat/collision_00.ply",
+          "meshes/squat/collision_01.ply",
+          "meshes/squat/collision_02.ply",
+          "meshes/squat/collision_03.ply",
+          "meshes/squat/collision_04.ply",
+          "meshes/squat/collision_cap.ply"
+        ],
+        "recommended_convex_hull_count": 6,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "static_friction": 0.8,
+        "dynamic_friction": 0.6,
+        "compound_obj": "meshes/squat/collision.obj",
+        "gripper_rest_offset_m": 5e-05,
+        "gripper_contact_offset_m": 0.001
+      },
+      "mesh_checks": {
+        "body": {
+          "vertices": 3360,
+          "triangles": 6720,
+          "watertight": true,
+          "volume_m3": 2.648913490022415e-05,
+          "bounds_m": [
+            [
+              -0.03400000184774399,
+              -0.03400000184774399,
+              0.0
+            ],
+            [
+              0.03400000184774399,
+              0.03400000184774399,
+              0.17399999499320984
+            ]
+          ]
+        },
+        "cap": {
+          "vertices": 1152,
+          "triangles": 2300,
+          "watertight": true,
+          "volume_m3": 1.209710729680642e-05,
+          "bounds_m": [
+            [
+              -0.017400000244379044,
+              -0.017400000244379044,
+              0.1720000058412552
+            ],
+            [
+              0.017400000244379044,
+              0.017400000244379044,
+              0.1850000023841858
+            ]
+          ]
+        },
+        "label": {
+          "vertices": 960,
+          "triangles": 1920,
+          "watertight": true,
+          "volume_m3": 5.073520515908105e-07,
+          "bounds_m": [
+            [
+              -0.03415000066161156,
+              -0.03415000066161156,
+              0.10999999940395355
+            ],
+            [
+              0.03415000066161156,
+              0.03415000066161156,
+              0.14000000059604645
+            ]
+          ]
+        }
+      },
+      "validation": {
+        "bottle": "squat",
+        "finger_gap_m": 0.06597844883799553,
+        "expected_diameter_m": 0.068,
+        "error_m": -0.0020215511620044757,
+        "passed": false,
+        "measurement_z_m": 0.08,
+        "final_pose": [
+          4.87219040223863e-06,
+          5.8320056268712506e-05,
+          9.994953870773315e-05,
+          1.0,
+          1.7779816516849678e-06,
+          2.2130300294520566e-06,
+          -7.102042582118884e-05
+        ],
+        "gap_range_last_04s_m": [
+          0.06597842276096344,
+          0.0659785233438015
+        ],
+        "gpu_id": 1,
+        "cpu_affinity": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39
+        ],
+        "method": "V100 original finger collision meshes, two independently driven original prismatic joints; sum q7+q8, free dynamic bottle on table",
+        "sim_dt_s": 0.002,
+        "close_seconds": 2.0,
+        "rest_offset_m": 5e-05,
+        "contact_offset_m": 0.001,
+        "convex_hulls": 6,
+        "status": "geometry_passed_physics_not_rerun",
+        "visual_reviewed": true,
+        "result_file": "renders/squat/result.json",
+        "grip_trace": "renders/squat/grip_trace.csv",
+        "renders": {
+          "product_top": "renders/squat/product_top.png",
+          "product_side": "renders/squat/product_side.png",
+          "grip": "renders/squat/grip.png"
+        },
+        "accepted_at": "2026-11-11T22:04:37.487943+00:00"
+      }
+    }
+  ],
+  "integration": {
+    "loader": "scripts/load_bottle.py:load_bottle",
+    "physics": "one dynamic rigid body, explicit compound hulls; cap/label visual children have no physics",
+    "canonical_mesh_axes": "PLY files use metres, z-up, bottom-centre origin",
+    "glb_axes": "GLB files use standard y-up; DexSim converts to z-up when loading",
+    "avoid": "Do not load combined visual.glb with per-segment material overrides in fast-rt; tested engine paints all segments with final material. Use the supplied loader.",
+    "render_settings": {
+      "renderer": "fast-rt",
+      "spp": 32,
+      "max_bounces": 16,
+      "min_bounces": 6,
+      "epsilon_factor": 10,
+      "gpu_id": 1,
+      "body_roughness": 0.005,
+      "physical_bodies": 1,
+      "visual_nodes": 3
+    },
+    "grip_test_scope": "one canonical upright side grasp per bottle; square bottle is measured across y at yaw=0; full pouring expert and arbitrary yaw not validated"
+  }
+}

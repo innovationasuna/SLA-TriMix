@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="drawer_soft_tomato_proxy">
+  <link name="tomato">
+    <inertial>
+      <origin xyz="0 0 0.035" />
+      <mass value="0.1" />
+      <inertia ixx="0.00004" iyy="0.00002" izz="0.00004" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="tomato/tomato_asset_simready/asset_simready.obj" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="tomato_cylinder35_collision.obj" />
+      </geometry>
+    </collision>
+    <collision>
+      <geometry>
+        <mesh filename="tomato_base_disc50x6.obj" />
+      </geometry>
+    </collision>
+  </link>
+</robot>

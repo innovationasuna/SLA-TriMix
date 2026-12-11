@@ -1,0 +1,54 @@
+{
+ "python_expert": {
+  "plan_attempts": 3,
+  "expert": {
+   "demo_bank": "demos/water_pouring_clean59.npz",
+   "demo_tries": 12,
+   "demo_time_scale": [
+    0.9,
+    1.1
+   ],
+   "max_step": 0.055,
+   "clearance": true,
+   "cup_contact_offset": 0.001,
+   "bottle_weights": {
+    "ganten": 1,
+    "cylinder": 1,
+    "waist": 1,
+    "square": 1,
+    "squat": 1
+   },
+   "pour_anchor": "demo",
+   "pour_tier": {
+    "other_m": 0.005,
+    "bottle_cup_m": 0.005,
+    "arm_m": 0.03
+   },
+   "demo_gap_min": 0.03,
+   "plan_margin": {
+    "bottle_cup_pour": 0.0,
+    "left_other_operation": 0.003,
+    "right_other_operation": 0.003,
+    "left_target_nonfinger": 0.003,
+    "right_target_nonfinger": 0.003
+   }
+  },
+  "accept": {
+   "angle_deg": 85,
+   "mouth_mode": "demo",
+   "mouth_xy_m": 0.06,
+   "along_max_m": 0.01,
+   "lateral_m": 0.03,
+   "pour_steps": 10,
+   "stable_steps": 10,
+   "release_move_m": 0.01,
+   "lift_m": 0.015,
+   "release_angle_deg": 5,
+   "final_tilt_deg": 5
+  },
+  "visibility": {
+   "cup": 0.99,
+   "bottle": 0.5
+  }
+ }
+}

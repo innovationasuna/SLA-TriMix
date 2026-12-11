@@ -1,0 +1,135 @@
+{
+ "python_expert": {
+  "name": "grid9",
+  "plan_attempts": 4,
+  "expert": {
+   "planner": "demo_replay",
+   "clearance": true,
+   "max_step": 0.09,
+   "max_step_accept": 0.1
+  },
+  "cam_check": {
+   "black_max": 0.2,
+   "max_redraw": 5,
+   "redraw": {
+    "cam_left_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    },
+    "cam_right_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   }
+  },
+  "visibility": {
+   "minimum_visible": {
+    "cube": 0.999,
+    "rack": 0.957
+   },
+   "max_redraw": 20,
+   "extrinsics": {
+    "eye_range": [
+     [
+      -0.02,
+      -0.02,
+      -0.05
+     ],
+     [
+      0.02,
+      0.02,
+      0.05
+     ]
+    ],
+    "target_range": [
+     [
+      -0.02,
+      -0.02,
+      0.0
+     ],
+     [
+      0.02,
+      0.02,
+      0.0
+     ]
+    ],
+    "up_range": [
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   },
+   "intrinsics": {
+    "focal_x_range": [
+     -20,
+     20
+    ],
+    "focal_y_range": [
+     -20,
+     20
+    ]
+   }
+  }
+ },
+ "success_geometry": {
+  "geometry_file": "assets/sample_loading_real/geometry.json",
+  "stable_steps": 8,
+  "max_tilt_deg": 10.0,
+  "max_rack_tilt_deg": 10.0,
+  "max_velocity_m_s": 0.05,
+  "release_gap_m": 0.044,
+  "insertion_margin_m": 0.003,
+  "tray_tolerance_m": 0.003
+ }
+}

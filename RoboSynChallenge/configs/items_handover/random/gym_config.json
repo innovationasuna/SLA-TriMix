@@ -1,0 +1,738 @@
+{
+    "id": "ItemsHandover",
+    "max_episodes": 100,
+    "max_episode_steps": 1000,
+    "env": {
+        "sim_steps_per_control": 10,
+        "events": {
+            "random_light": {
+                "func": "randomize_light",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "light_0"},
+                    "position_range": [[-0.5, -0.5, 2], [0.5, 0.5, 2]],
+                    "color_range": [[0.6, 0.6, 0.6], [1, 1, 1]],
+                    "intensity_range": [10.0, 30.0]
+                }
+            },
+            "random_light_at_reset": {
+                "func": "randomize_light",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "light_0"},
+                    "position_range": [[-0.5, -0.5, 2], [0.5, 0.5, 2]],
+                    "color_range": [[0.6, 0.6, 0.6], [1, 1, 1]],
+                    "intensity_range": [10.0, 30.0]
+                }
+            },
+            "random_table_height": {
+                "func": "randomize_rigid_object_pose",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "table"},
+                    "position_range": [[0.0, 0.0, -0.05], [0.0, 0.0, 0.05]],
+                    "relative_position": true
+                }
+            },
+            "random_camera_high_intrinsics": {
+                "func": "randomize_camera_intrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_high"},
+                    "focal_x_range": [-20, 20],
+                    "focal_y_range": [-20, 20]
+                }
+            },
+            "random_camera_high_extrinsics": {
+                "func": "randomize_camera_extrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_high"},
+                    "eye_range": [[0.0, 0.0, -0.05], [0.0, 0.0, 0.05]],
+                    "target_range": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]],
+                    "up_range": [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+                }
+            },
+            "random_camera_left_wrist_intrinsics": {
+                "func": "randomize_camera_intrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_left_wrist"},
+                    "focal_x_range": [-18, 18],
+                    "focal_y_range": [-18, 18]
+                }
+            },
+            "random_camera_left_wrist_extrinsics": {
+                "func": "randomize_camera_extrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_left_wrist"},
+                    "pos_range": [[-0.01, -0.01, -0.01], [0.01, 0.01, 0.01]],
+                    "euler_range": [[-0.0524, -0.0524, -0.0524], [0.0524, 0.0524, 0.0524]]
+                }
+            },
+            "random_camera_right_wrist_intrinsics": {
+                "func": "randomize_camera_intrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_right_wrist"},
+                    "focal_x_range": [-18, 18],
+                    "focal_y_range": [-18, 18]
+                }
+            },
+            "random_camera_right_wrist_extrinsics": {
+                "func": "randomize_camera_extrinsics",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "cam_right_wrist"},
+                    "pos_range": [[-0.01, -0.01, -0.01], [0.01, 0.01, 0.01]],
+                    "euler_range": [[-0.0524, -0.0524, -0.0524], [0.0524, 0.0524, 0.0524]]
+                }
+            },
+            "random_robot_init_eef_pose": {
+                "func": "randomize_robot_eef_pose",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "CobotMagic", "control_parts": ["left_arm", "right_arm"]},
+                    "position_range":  [[-0.01, -0.01, -0.01], [0.01, 0.01, 0]]
+                }
+            },
+            "random_robot_qpos": {
+                "func": "randomize_robot_qpos",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "CobotMagic"},
+                    "qpos_range": [
+                        [-0.06, -0.05, -0.06, -0.06, -0.05, -0.05, -0.06, -0.05, -0.06, -0.06, -0.05, -0.05],
+                        [0.06, 0.05, 0.06, 0.06, 0.05, 0.05, 0.06, 0.05, 0.06, 0.06, 0.05, 0.05]
+                    ],
+                    "relative_qpos": true,
+                    "joint_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+                }
+            },
+            "random_material": {
+                "func": "randomize_visual_material",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "table"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_material_at_reset": {
+                "func": "randomize_visual_material",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "table"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_robot_material": {
+                "func": "randomize_visual_material",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "CobotMagic", "link_names": [".*"]},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_robot_material_at_reset": {
+                "func": "randomize_visual_material",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {
+                        "uid": "CobotMagic",
+                        "link_names": [".*"]
+                    },
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_plane_material": {
+                "func": "randomize_visual_material",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "default_plane"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_plane_material_at_reset": {
+                "func": "randomize_visual_material",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "default_plane"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_pen_material": {
+                "func": "randomize_visual_material",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "pen"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_pen_material_at_reset": {
+                "func": "randomize_visual_material",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "pen"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_holder_material": {
+                "func": "randomize_visual_material",
+                "mode": "interval",
+                "interval_step": 10,
+                "params": {
+                    "entity_cfg": {"uid": "holder"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_holder_material_at_reset": {
+                "func": "randomize_visual_material",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "holder"},
+                    "random_texture_prob": 0.5,
+                    "texture_path": "assets/background_texture/100",
+                    "base_color_range": [[0.2, 0.2, 0.2], [1.0, 1.0, 1.0]]
+                }
+            },
+            "random_holder_pose": {
+                "func": "randomize_rigid_object_pose",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "holder"},
+                    "position_range": [[0.5, 0.0, 0.884], [0.7, 0.25, 0.884]],
+                    "relative_position": false
+                }
+            },
+            "random_pen_pose": {
+                "func": "randomize_rigid_object_pose",
+                "mode": "reset",
+                "params": {
+                    "entity_cfg": {"uid": "pen"},
+                    "position_range": [[0.52, -0.3, 0.884], [0.675, 0.0, 0.884]],
+                    "rotation_range": [[0, 0, -30], [0, 0, 30]],
+                    "relative_position": false,
+                    "relative_rotation": true
+                }
+            },
+            "random_distractors": {
+                "func": "place_distractors_for_task",
+                "mode": "reset",
+                "params": {
+                    "entity_cfgs": [{"uid": "distractor_0"}],
+                    "library_index_path": "../asset_libs/distractor_lib/ASSET_INDEX.json",
+                    "exclude_items": [
+                        "ov__marker__002",
+                        "ov__marker__004",
+                        "rt__021_cup__base11",
+                        "rt__021_cup__base12",
+                        "rt__021_cup__base2",
+                        "rt__021_cup__base5",
+                        "rt__021_cup__base6",
+                        "rt__039_mug__base0",
+                        "rt__039_mug__base1",
+                        "rt__039_mug__base9",
+                        "rt__058_markpen__base0",
+                        "rt__058_markpen__base2",
+                        "rt__058_markpen__base3",
+                        "rt__058_markpen__base4",
+                        "rt__058_markpen__base5",
+                        "rt__059_pencup__base0",
+                        "rt__059_pencup__base1",
+                        "rt__059_pencup__base2",
+                        "rt__059_pencup__base3",
+                        "rt__059_pencup__base4",
+                        "rt__059_pencup__base5",
+                        "rt__063_tabletrashbin__base10",
+                        "rt__063_tabletrashbin__base3",
+                        "rt__093_brush-pen__base0",
+                        "rt__093_brush-pen__base1",
+                        "rt__093_brush-pen__base3",
+                        "rt__093_brush-pen__base5",
+                        "rt__095_glue__base6",
+                        "sr__stationery_pen_plastic_a01"
+                    ],
+                    "pool_size": 80,
+                    "pool_seed": null,
+                    "hide_position": [0.0, 0.0, -10.0],
+                    "count": [10, 10],
+                    "task_uids": ["holder", "pen"],
+                    "table_uid": "table",
+                    "table_z": 0.825,
+                    "region": [[0.245, -0.48], [1.205, 0.48]],
+                    "footprint_inside_region": true,
+                    "clear_obj": 0.03,
+                    "max_tries": 600,
+                    "clear_path": 0.04,
+                    "path_z_margin": 0.02,
+                    "min_gap": 0.02,
+                    "z_rotation_range": [-180.0, 180.0],
+                    "visible_cameras": [
+                        {
+                            "eye": [0.257046, 0.049382, 1.459689],
+                            "target": [0.599275, 0.044517, 0.520085],
+                            "up": [0.939547, -0.010356, 0.342262],
+                            "intr": [606.315186, 606.100952, 320.549316, 245.877106],
+                            "margin": 8
+                        }
+                    ],
+                    "height_limits": [
+                        {
+                            "region": [[0.19, 0.235], [0.285, 0.365]],
+                            "max_h": 0.0
+                        },
+                        {
+                            "region": [[0.19, -0.365], [0.285, -0.235]],
+                            "max_h": 0.0
+                        },
+                        {
+                            "region": [[0.28, 0.18], [0.44, 0.4]],
+                            "max_h": 0.15
+                        },
+                        {
+                            "region": [[0.28, -0.4], [0.44, -0.18]],
+                            "max_h": 0.15
+                        }
+                    ],
+                    "settle_steps": 20,
+                    "settle_max_rot_deg": 1.0,
+                    "settle_max_move": 0.002,
+                    "settle_retries": 3,
+                    "physics_update_step": 1,
+                    "fail_if_moved": {"xy": 0.02, "dz": 0.02, "tilt_deg": 15.0}
+                }
+            },
+            "prepare_extra_attr": {
+                "func": "prepare_extra_attr",
+                "mode": "reset",
+                "params": {
+                    "attrs": [
+                        {
+                            "name": "grasp_pose_object",
+                            "mode": "static",
+                            "entity_cfg": {
+                                "uid": "pen"
+                            },
+                            "value": [[
+                                    [1.0, 0.0, 0.0, 0.03],
+                                    [0.0, 1.0, 0.0, 0.0],
+                                    [0.0, 0.0, 1.0, 0.01],
+                                    [0.0, 0.0, 0.0, 1.0]
+                            ]]
+                        },
+                        {
+                            "name": "left_arm_base_pose",
+                            "mode": "callable",
+                            "entity_cfg": {
+                                "uid": "CobotMagic"
+                            },
+                            "func_name": "get_link_pose",
+                            "func_kwargs": {
+                                "link_name": "left_arm_base",
+                                "to_matrix": true
+                            }
+                        },
+                        {
+                            "name": "right_arm_base_pose",
+                            "mode": "callable",
+                            "entity_cfg": {
+                                "uid": "CobotMagic"
+                            },
+                            "func_name": "get_link_pose",
+                            "func_kwargs": {
+                                "link_name": "right_arm_base",
+                                "to_matrix": true
+                            }
+                        },
+                        {
+                            "name": "left_arm_takeover_grasp_offset",
+                            "mode": "static",
+                            "entity_cfg": {
+                                "uid": "pen"
+                            },
+                            "value": 0.02
+                        },
+                        {
+                            "name": "opposite_pen_grasp_offset",
+                            "mode": "static",
+                            "entity_cfg": {
+                                "uid": "pen"
+                            },
+                            "value": -0.08
+                        }
+
+                    ]
+                }
+            },
+            "register_info_to_env": {
+                "func": "register_info_to_env",
+                "mode": "reset",
+                "params": {
+                    "registry": [
+                        {
+                            "entity_cfg": {
+                                "uid": "pen"
+                            },
+                            "attrs": ["left_arm_takeover_grasp_offset",
+                                       "opposite_pen_grasp_offset"],
+                            "pose_register_params": {
+                                "compute_relative": false,
+                                "compute_pose_object_to_arena": true,
+                                "to_matrix": true
+                            }
+                        },
+                        {
+                            "entity_cfg": {
+                                "uid": "holder"
+                            },
+                            "pose_register_params": {
+                                "compute_relative": false,
+                                "compute_pose_object_to_arena": true,
+                                "to_matrix": true
+                            }
+                        },
+                        {
+                            "entity_cfg": {
+                                "uid": "CobotMagic",
+                                "control_parts": ["left_arm"]
+                            },
+                            "attrs": ["left_arm_base_pose"],
+                            "pose_register_params": {
+                                "compute_relative": "pen",
+                                "compute_pose_object_to_arena": false,
+                                "to_matrix": true
+                            },
+                            "prefix": false
+                        },
+                        {
+                            "entity_cfg": {
+                                "uid": "CobotMagic",
+                                "control_parts": ["right_arm"]
+                            },
+                            "attrs": ["right_arm_base_pose"],
+                            "pose_register_params": {
+                                "compute_relative": "pen",
+                                "compute_pose_object_to_arena": false,
+                                "to_matrix": true
+                            },
+                            "prefix": false
+                        }
+                    ],
+                    "registration": "affordance_datas",
+                    "sim_update": true
+                }
+            }
+        },
+        "observations": {
+            "norm_robot_eef_joint": {
+                "func": "normalize_robot_joint_data",
+                "mode": "modify",
+                "name": "robot/qpos",
+                "params": {
+                    "joint_ids": [6, 13]
+                }
+            },
+            "pen_pose": {
+                "func": "get_rigid_object_pose",
+                "mode": "add",
+                "name": "pen_pose",
+                "params": {
+                    "entity_cfg": {"uid": "pen"}
+                }
+            },
+            "holder_pose": {
+                "func": "get_rigid_object_pose",
+                "mode": "add",
+                "name": "holder_pose",
+                "params": {
+                    "entity_cfg": {"uid": "holder"}
+                }
+            }
+        },
+        "dataset": {
+            "lerobot": {
+                "func": "LeRobotRecorder",
+                "mode": "save",
+                "params": {
+                    "save_path": "lerobot_dataset/items_handover/",
+                    "robot_meta": {
+                        "robot_type": "CobotMagic",
+                        "control_freq": 10,
+                        "control_parts": ["left_arm", "left_eef", "right_arm", "right_eef"]
+                    },
+                    "instruction": {
+                        "lang": "Pick up the pen, hand it over to the other arm and then place it in to the pen holder"
+                    },
+                    "extra": {
+                        "scene_type": "Sim",
+                        "task_description": "items_handover",
+                        "data_type": "sim"
+                    },
+                    "use_videos": true
+                }
+            }
+        },
+        "normalized_eef_action": true,
+        "control_parts": ["left_arm", "left_eef", "right_arm", "right_eef"]
+    },
+    "robot": {
+        "uid": "CobotMagic",
+        "robot_type": "CobotMagic",
+        "init_pos": [0.0, 0.0, 0.835],
+        "init_qpos": [-0.05918411, 0.08932595, 0.00076794, 0.00970403, -0.12870058, -0.21027726, -0.13548991, -0.08838347, 0.29586821,0.39285615,0.13372713,0.08686504,0.0,0.0,0.0,0.0],
+        "attrs": {
+            "contact_offset": 0.0,
+            "rest_offset": 0.0
+        }
+    },
+    "sensor": [
+        {
+            "sensor_type": "Camera",
+            "uid": "cam_high",
+            "width": 640,
+            "height": 480,
+            "enable_mask": false,
+            "intrinsics": [606.315186, 606.100952, 320.549316, 245.877106],
+            "extrinsics": {
+                "eye": [
+                    0.257046,
+                    0.049382,
+                    1.459689
+                ],
+                "target": [
+                    0.599275,
+                    0.044517,
+                    0.520085
+                ],
+                "up": [
+                    0.939547,
+                    -0.010356,
+                    0.342262
+                ]
+            }
+        },
+        {
+            "sensor_type": "Camera",
+            "uid": "cam_right_wrist",
+            "width": 640,
+            "height": 480,
+            "enable_mask": false,
+            "intrinsics": [603.117004394531, 602.418640136719, 326.727478027344, 251.933990478516],
+            "extrinsics": {
+                "parent": "right_link6",
+                "pos": [-0.12, 0.01, 0.03],
+                "quat": [0.1949, 0.6797, -0.6797, -0.1949]
+            }
+        },
+        {
+            "sensor_type": "Camera",
+            "uid": "cam_left_wrist",
+            "width": 640,
+            "height": 480,
+            "enable_mask": false,
+            "intrinsics": [603.117004394531, 602.418640136719, 326.727478027344, 251.933990478516],
+            "extrinsics": {
+                "parent": "left_link6",
+                "pos": [-0.12, 0.01, 0.03],
+                "quat": [0.1949, 0.6797, -0.6797, -0.1949]
+            }
+        }
+    ],
+    "light": {
+        "direct": [
+            {
+                "uid": "light_0",
+                "light_type": "point",
+                "color": [1.0, 1.0, 1.0],
+                "intensity": 5.0,
+                "init_pos": [0.8, 0.0, 2.0],
+                "radius": 20.0
+            }
+        ]
+    },
+    "background": [
+        {
+            "uid": "table",
+            "shape": {
+                "shape_type": "Cube",
+                "size": [1.0, 1.0, 0.1],
+                "visual_material": {
+                    "uid": "white_table_mat",
+                    "base_color": [1.0, 1.0, 1.0, 1.0],
+                    "metallic": 0.0,
+                    "roughness": 1.0
+                }
+            },
+            "attrs" : {
+                "mass": 10.0,
+                "static_friction": 0.0,
+                "dynamic_friction": 0.0,
+                "restitution": 0.01,
+                "contact_offset": 0.0,
+                "rest_offset": 0.0
+            },
+            "body_scale": [1, 1, 1],
+            "body_type": "kinematic",
+            "init_pos": [0.725, 0.0, 0.775],
+            "init_rot": [0, 0, 0]
+        },
+        {
+            "uid": "green_back_wall",
+            "shape": {
+                "shape_type": "Cube",
+                "size": [0.04, 2.2, 1.6],
+                "visual_material": {
+                    "uid": "real_green_wall_mat",
+                    "base_color": [0.0, 0.48, 0.16, 1.0],
+                    "metallic": 0.0,
+                    "roughness": 1.0
+                }
+            },
+            "attrs": {
+                "mass": 10.0,
+                "static_friction": 0.95,
+                "dynamic_friction": 0.9,
+                "restitution": 0.01
+            },
+            "body_scale": [1, 1, 1],
+            "body_type": "kinematic",
+            "init_pos": [1.18, 0.0,0.8 ],
+            "init_rot": [0, 0, 0]
+        },
+        {
+            "uid": "green_left_wall",
+            "shape": {
+                "shape_type": "Cube",
+                "size": [0.9, 0.04, 1.6],
+                "visual_material": {
+                    "uid": "real_green_wall_mat",
+                    "base_color": [0.0, 0.48, 0.16, 1.0],
+                    "metallic": 0.0,
+                    "roughness": 1.0
+                }
+            },
+            "attrs": {
+                "mass": 10.0,
+                "static_friction": 0.95,
+                "dynamic_friction": 0.9,
+                "restitution": 0.01
+            },
+            "body_scale": [1, 1, 1],
+            "body_type": "kinematic",
+            "init_pos": [0.74, 1.0, 0.8],
+            "init_rot": [0, 0, 0]
+        },
+        {
+            "uid": "green_right_wall",
+            "shape": {
+                "shape_type": "Cube",
+                "size": [0.9, 0.04, 1.6],
+                "visual_material": {
+                    "uid": "real_green_wall_mat",
+                    "base_color": [0.0, 0.48, 0.16, 1.0],
+                    "metallic": 0.0,
+                    "roughness": 1.0
+                }
+            },
+            "attrs": {
+                "mass": 10.0,
+                "static_friction": 0.95,
+                "dynamic_friction": 0.9,
+                "restitution": 0.01
+            },
+            "body_scale": [1, 1, 1],
+            "body_type": "kinematic",
+            "init_pos": [0.74, -1.0, 0.8],
+            "init_rot": [0, 0, 0]
+        }
+    ],
+    "rigid_object": [
+        {
+            "uid":"holder",
+            "shape": {
+                "shape_type": "Mesh",
+                "fpath": "assets/PenHolder/pen_holder.obj",
+                "compute_uv": true
+            },
+            "attrs" : {
+                "mass": 0.005,
+                "contact_offset": 0.003,
+                "rest_offset": 0.001,
+                "restitution": 0.1,
+                "max_depenetration_velocity": 1e1,
+                "min_position_iters": 32,
+                "min_velocity_iters":8
+            },
+            "init_pos": [0.5, 0.1, 0.884],
+            "init_rot": [90, 0, 0],
+            "body_scale":[0.56, 0.45, 0.56],
+            "max_convex_hull_num": 8
+        },
+        {
+            "uid":"pen",
+            "shape": {
+                "shape_type": "Mesh",
+                "fpath": "assets/Pen/the_pen.obj",
+                "compute_uv": true,
+                "visual_material": {
+                    "uid": "black_pen_mat",
+                    "base_color": [0.0, 0.0, 0.0, 1.0],
+                    "metallic": 0.0,
+                    "roughness": 0.8
+                }
+            },
+            "attrs" : {
+                "mass": 0.005,
+                "contact_offset": 0.003,
+                "rest_offset": 0.001,
+                "restitution": 0.01,
+                "max_depenetration_velocity": 1e1,
+                "min_position_iters": 32,
+                "min_velocity_iters":8
+            },
+            "init_pos": [0.6, -0.1, 0.884],
+            "init_rot": [0, 0, 0],
+            "body_scale":[1, 1.6, 1.6],
+            "max_convex_hull_num": 8
+        },
+        {
+            "uid": "distractor_0",
+            "shape": {"shape_type": "Mesh", "fpath": "robosynchallenge/Distractor/PaperCup/paper_cup.ply", "compute_uv": true},
+            "attrs": {
+                "mass": 0.05,
+                "contact_offset": 0.003,
+                "rest_offset": 0.001,
+                "restitution": 0.01,
+                "max_depenetration_velocity": 10.0,
+                "min_position_iters": 32,
+                "min_velocity_iters": 8
+            },
+            "init_pos": [0.5, 0.0, -20.0],
+            "body_scale": [1.0, 1.0, 1.0]
+        }
+    ]
+}

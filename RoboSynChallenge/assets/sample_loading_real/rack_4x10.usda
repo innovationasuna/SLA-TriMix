@@ -1,0 +1,381 @@
+#usda 1.0
+(
+ defaultPrim = "Rack"
+ metersPerUnit = 1
+ upAxis = "Z"
+)
+def Xform "Rack" (prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]) {
+ bool physics:rigidBodyEnabled = true
+ float physics:mass = 0.25
+ def Cube "bottom_tray" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0, 0.0105)
+  double3 xformOp:scale = (0.264, 0.1062, 0.003)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_0" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.1315, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_1" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.1052, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_2" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0789, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_3" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0526, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_4" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0263, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_5" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_6" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0263, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_7" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0526, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_8" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0789, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_9" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.1052, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_25_10" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.1315, 0, 0.025)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_25_0" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, -0.0526, 0.025)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_25_1" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, -0.0263, 0.025)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_25_2" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0, 0.025)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_25_3" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0.0263, 0.025)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_25_4" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0.0526, 0.025)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_0" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.1315, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_1" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.1052, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_2" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0789, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_3" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0526, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_4" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.0263, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_5" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_6" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0263, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_7" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0526, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_8" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.0789, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_9" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.1052, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "xbar_67_10" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.1315, 0, 0.0675)
+  double3 xformOp:scale = (0.001, 0.1062, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_67_0" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, -0.0526, 0.0675)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_67_1" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, -0.0263, 0.0675)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_67_2" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0, 0.0675)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_67_3" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0.0263, 0.0675)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "ybar_67_4" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0, 0.0526, 0.0675)
+  double3 xformOp:scale = (0.264, 0.001, 0.005)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "post_33" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.13, -0.0511, 0.035)
+  double3 xformOp:scale = (0.004, 0.004, 0.07)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "post_34" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (-0.13, 0.0511, 0.035)
+  double3 xformOp:scale = (0.004, 0.004, 0.07)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "post_35" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.13, -0.0511, 0.035)
+  double3 xformOp:scale = (0.004, 0.004, 0.07)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Cube "post_36" (prepend apiSchemas = ["PhysicsCollisionAPI"]) {
+  double size = 1
+  double3 xformOp:translate = (0.13, 0.0511, 0.035)
+  double3 xformOp:scale = (0.004, 0.004, 0.07)
+  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+  bool physics:collisionEnabled = true
+  token visibility = "invisible"
+  token purpose = "guide"
+  color3f[] primvars:displayColor = [(0.88, 0.87, 0.82)]
+ }
+ def Xform "BlenderVisual" (prepend references = @rack_visual.usdc@) {}
+}

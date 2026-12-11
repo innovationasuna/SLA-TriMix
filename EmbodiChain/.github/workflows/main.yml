@@ -1,0 +1,293 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main, 'release/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+
+jobs:
+  lint:
+    runs-on: Linux
+    env:
+      NVIDIA_DRIVER_CAPABILITIES: all
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DISABLE_REQUIRE: 1
+    container: &container_template
+      image: 192.168.3.13:5000/dexsdk:ubuntu22.04-cuda12.8.0-h5ffmpeg-v3-py311
+      volumes:
+        - "/cache:/cache"
+        - "/usr/share/vulkan/icd.d:/usr/share/vulkan/icd.d"
+        - "/usr/share/vulkan/implicit_layer.d:/usr/share/vulkan/implicit_layer.d"
+        - "/usr/share/glvnd/egl_vendor.d:/usr/share/glvnd/egl_vendor.d"
+        - "/tmp/.X11-unix:/tmp/.X11-unix"
+        - "/dev/shm/shared:/dev/shm/shared"
+        - "/usr/share/nvidia:/usr/share/nvidia"
+      options: --memory 100g --gpus device=0 --shm-size 53687091200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/activate-conda
+      - name: Code Style check
+        run: |
+          echo "Workspace: ${GITHUB_WORKSPACE}"
+          ls
+          pip install black==26.3.1
+          black --check --diff --color ./
+          if [ $? -ne 0 ]; then
+            echo "Code style check failed, please run [black ./] before commit!"
+            exit 1
+          fi
+
+  build:
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    needs: lint
+    runs-on: Linux
+    env:
+      NVIDIA_DRIVER_CAPABILITIES: all
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DISABLE_REQUIRE: 1
+    container: *container_template
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/activate-conda
+
+      - name: Cache Python dependencies
+        id: cache-pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-docs-${{ hashFiles('docs/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-docs-
+
+      # Restore the full multi-version site from the last successful build.
+      # The key never matches exactly (run_id is unique), so restore-keys is
+      # always used to pick up the most recently saved full site.
+      - name: Restore full multi-version docs site
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: docs/build/html
+          key: docs-full-site-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            docs-full-site-${{ github.repository }}-
+
+      # Tag-scoped caches are invisible on main; merge live Pages so releases survive.
+      - name: Merge versions from live GitHub Pages
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          python3 ${GITHUB_WORKSPACE}/docs/scripts/merge_published_site.py \
+            --build-dir ${GITHUB_WORKSPACE}/docs/build/html \
+            --site-base-url "${SITE_URL}" \
+            --skip-version main
+
+      - name: Build docs
+        shell: bash
+        run: |
+          pip install -e ".[gensim]" \
+            --extra-index-url http://pyp.open3dv.site:2345/simple/ \
+            --trusted-host pyp.open3dv.site \
+            --extra-index-url https://download.blender.org/pypi/
+          pip install -r docs/requirements.txt
+          python3 docs/scripts/sync_readme.py
+          cd ${GITHUB_WORKSPACE}/docs
+          pip uninstall pymeshlab -y
+          pip install pymeshlab==2023.12.post3
+
+          echo "Building dev docs for main branch..."
+          # Only rebuild main/ — other versions come from cache + live Pages merge
+          rm -rf build/html/main
+          sphinx-build source build/html/main
+          cd build/html
+
+          # Regenerate versions.json and root index.html from all present dirs
+          python3 ${GITHUB_WORKSPACE}/docs/scripts/generate_versions_json.py \
+            --build-dir .
+
+      # Default-branch cache only (tag-scoped caches are not visible on main).
+      - name: Save full multi-version docs site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: docs/build/html
+          key: docs-full-site-${{ github.repository }}-${{ github.run_id }}
+
+      - name: Upload docs site artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site
+          path: ${{ github.workspace }}/docs/build/html
+
+  test:
+    if: github.event_name == 'pull_request'
+    needs: lint
+    runs-on: Linux
+    env:
+      NVIDIA_DRIVER_CAPABILITIES: all
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DISABLE_REQUIRE: 1
+    container: *container_template
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/activate-conda
+      - name: Install test package
+        run: |
+          pip install -e ".[gensim]" \
+            "nvidia-curobo[cu12] @ git+https://github.com/NVlabs/curobo.git@v0.8.0" \
+            --extra-index-url http://pyp.open3dv.site:2345/simple/ \
+            --trusted-host pyp.open3dv.site \
+            --extra-index-url https://download.blender.org/pypi/
+          pip install pytest-xdist
+
+      - name: Verify Scene Engine gensim installation
+        run: |
+          python -c "import matplotlib, numpy, open3d, requests, scipy, shapely, trimesh; from PIL import Image; import embodichain.gen_sim.scene_engine.pipeline.generate"
+
+      - name: Run default tests
+        run: |
+          echo "Documentation tests"
+          export HF_ENDPOINT=https://hf-mirror.com
+          pytest tests/docs -q --confcutdir=tests/docs
+
+          echo "Non-simulation tests (four workers, CUDA available for native imports)"
+          pytest tests --ignore=tests/docs \
+            -m "not requires_sim and not gpu" -n 4 --dist loadgroup
+
+      - name: Run real-simulation tests serially
+        run: |
+          echo "Real-simulation tests (one process, GPU tests excluded)"
+          export HF_ENDPOINT=https://hf-mirror.com
+          pytest tests --ignore=tests/docs -m "requires_sim and not gpu"
+
+      - name: Run distributed GPU tests in isolation
+        run: |
+          echo "Distributed GPU tests (isolated CUDA process tree)"
+          export HF_ENDPOINT=https://hf-mirror.com
+          pytest tests/learning/test_rl_distributed.py --run-gpu -m gpu
+
+      - name: Run remaining GPU tests serially
+        run: |
+          echo "Dedicated GPU test suite"
+          export HF_ENDPOINT=https://hf-mirror.com
+          pytest tests --ignore=tests/docs \
+            --ignore=tests/learning/test_rl_distributed.py --run-gpu -m gpu
+
+  release-build:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate release versions
+        shell: bash
+        run: |
+          release_version="${GITHUB_REF_NAME#v}"
+          core_version="$(tr -d '[:space:]' < VERSION)"
+
+          if [[ "${core_version}" != "${release_version}" ]]; then
+            echo "VERSION=${core_version} does not match tag ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
+      - name: Build and validate distributions
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install build packaging twine
+          python -m build
+          python -m twine check dist/*
+
+      - name: Validate PyPI dependency metadata
+        run: python scripts/validate_wheel_metadata.py dist/*.whl
+
+      - name: Validate wheel contents
+        shell: bash
+        run: |
+          python - <<'PY'
+          from email.parser import Parser
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          version = Path("VERSION").read_text(encoding="utf-8").strip()
+          wheels = list(Path("dist").glob(f"embodichain-{version}-*.whl"))
+          if len(wheels) != 1:
+              raise SystemExit(f"Expected one EmbodiChain wheel, found: {wheels}")
+
+          dist_info = f"embodichain-{version}.dist-info/"
+          required = {
+              "embodichain/VERSION",
+              "embodichain/gen_sim/simready_pipeline/configs/gen_config.json",
+              "embodichain_tasks/__init__.py",
+              "embodichain_tasks/configs/gym/cobotmagic.json",
+          }
+          with ZipFile(wheels[0]) as wheel:
+              members = set(wheel.namelist())
+              entry_points = wheel.read(f"{dist_info}entry_points.txt").decode()
+              metadata = Parser().parsestr(wheel.read(f"{dist_info}METADATA").decode())
+              runtime_version = wheel.read("embodichain/VERSION").decode().strip()
+              if metadata["Version"] != version or runtime_version != version:
+                  raise SystemExit(
+                      f"Wheel version mismatch: expected={version}, "
+                      f"metadata={metadata['Version']}, runtime={runtime_version}"
+                  )
+
+          source_task_configs = {
+              path.as_posix()
+              for path in Path("embodichain_tasks/configs").rglob("*")
+              if path.suffix in {".json", ".yaml", ".yml"}
+          }
+          wheel_task_configs = {
+              member
+              for member in members
+              if member.startswith("embodichain_tasks/configs/")
+              and member.endswith((".json", ".yaml", ".yml"))
+          }
+          unexpected = sorted(
+              member
+              for member in members
+              if not member.startswith(
+                  ("embodichain/", "embodichain_tasks/", dist_info)
+              )
+              or "__pycache__" in member
+              or member.endswith((".pyc", ".pyo"))
+          )
+          missing = sorted(required - members)
+          missing_task_configs = sorted(source_task_configs - wheel_task_configs)
+          unexpected_task_configs = sorted(wheel_task_configs - source_task_configs)
+          task_entry_point = "embodichain_tasks = embodichain_tasks"
+          if (
+              unexpected
+              or missing
+              or missing_task_configs
+              or unexpected_task_configs
+              or task_entry_point not in entry_points
+          ):
+              raise SystemExit(
+                  "Invalid wheel contents; "
+                  f"unexpected={unexpected}, missing={missing}, "
+                  f"missing_task_configs={missing_task_configs}, "
+                  f"unexpected_task_configs={unexpected_task_configs}, "
+                  f"task_entry_point={task_entry_point in entry_points}"
+              )
+          PY
+
+      - name: Upload validated distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/

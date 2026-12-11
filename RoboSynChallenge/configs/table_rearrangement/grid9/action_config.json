@@ -1,0 +1,125 @@
+{
+ "python_expert": {
+  "name": "grid9",
+  "expert": {
+   "planner": "demo_replay",
+   "grasp_dz": 0.003,
+   "style": "v2",
+   "lift_off_above": [
+    0.04,
+    0.06
+   ],
+   "n_lift_off": [
+    10,
+    18
+   ],
+   "lift_off_out": [
+    0.01,
+    0.02
+   ],
+   "plan_limit_margin": 0.075,
+   "place_gap": [
+    0.029,
+    0.045
+   ],
+   "finger_t": 0.006,
+   "release_rim_clear": 0.01,
+   "clearance": {
+    "arm_arm": 0.05,
+    "plate_air": 0.03,
+    "plate_grasp": 0.015,
+    "plate_place": 0.01,
+    "utensil": 0.03,
+    "table_link": 0.05,
+    "table_link_near": 0.015,
+    "table_finger_air": 0.03,
+    "body_link": 0.05,
+    "body_finger": 0.03
+   },
+   "place_align": {
+    "dx": [
+     -0.02,
+     0.02
+    ],
+    "dx_jit": 0.005,
+    "yaw": [
+     -3.0,
+     3.0
+    ],
+    "yaw_jit": 1.5
+   },
+   "faceup_neck": [
+    0.02,
+    0.026
+   ],
+   "faceup_grasp_dz": 0.002,
+   "faceup_finger_drop_max": 0.0005,
+   "faceup_tilt_max": 3.0
+  },
+  "accept": {
+   "len": 640,
+   "neat_axis": 5.0,
+   "neat_between": 6.0,
+   "neat_dx": 0.015
+  },
+  "plan_attempts": 30,
+  "cam_check": {
+   "black_max": 0.2,
+   "max_redraw": 5,
+   "redraw": {
+    "cam_left_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    },
+    "cam_right_wrist": {
+     "pos_range": [
+      [
+       -0.005,
+       -0.005,
+       0.0
+      ],
+      [
+       0.005,
+       0.005,
+       0.005
+      ]
+     ],
+     "euler_range": [
+      [
+       -0.026,
+       -0.026,
+       -0.026
+      ],
+      [
+       0.026,
+       0.026,
+       0.026
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

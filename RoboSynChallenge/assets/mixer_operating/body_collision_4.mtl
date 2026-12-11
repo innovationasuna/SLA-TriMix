@@ -1,0 +1,4 @@
+newmtl body_collision_4
+Kd 0.1 0.1 0.1
+Ks 0.05 0.05 0.05
+Ns 20

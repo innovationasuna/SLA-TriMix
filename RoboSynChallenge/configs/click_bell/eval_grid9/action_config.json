@@ -1,0 +1,163 @@
+{
+    "python_expert": {
+        "name": "eval_grid9",
+        "expert": {
+            "press_limit_margin": 0.08,
+            "p_return": 0.0,
+            "p_miss": 0.1,
+            "p_corr_b": 0.15,
+            "left_close_steps": 10,
+            "pose_uniform": {
+                "tilt_deg": [
+                    0.0,
+                    20.0
+                ],
+                "azim_deg": [
+                    60.0,
+                    220.0
+                ],
+                "wrist": [
+                    -0.6,
+                    0.2
+                ]
+            },
+            "r_off_max": 0.003,
+            "d_over_range": [
+                0.001,
+                0.003
+            ]
+        },
+        "accept": {
+            "limit_margin": 0.07,
+            "grip_min": -0.15,
+            "grip_max_zero": 1.05,
+            "tcp_dist": 0.006,
+            "press_grip_max": 0.005
+        },
+        "plan_attempts": 100,
+        "clearance": {
+            "arm_arm": 0.05,
+            "body_link": 0.05,
+            "table_link": 0.05
+        },
+        "cam_check": {
+            "black_max": 0.2,
+            "max_redraw": 5,
+            "redraw": {
+                "cam_left_wrist": {
+                    "pos_range": [
+                        [
+                            -0.005,
+                            -0.005,
+                            0.0
+                        ],
+                        [
+                            0.005,
+                            0.005,
+                            0.005
+                        ]
+                    ],
+                    "euler_range": [
+                        [
+                            -0.026,
+                            -0.026,
+                            -0.026
+                        ],
+                        [
+                            0.026,
+                            0.026,
+                            0.026
+                        ]
+                    ]
+                },
+                "cam_right_wrist": {
+                    "pos_range": [
+                        [
+                            -0.005,
+                            -0.005,
+                            0.0
+                        ],
+                        [
+                            0.005,
+                            0.005,
+                            0.005
+                        ]
+                    ],
+                    "euler_range": [
+                        [
+                            -0.026,
+                            -0.026,
+                            -0.026
+                        ],
+                        [
+                            0.026,
+                            0.026,
+                            0.026
+                        ]
+                    ]
+                }
+            }
+        },
+        "start_mode": {
+            "p_zero": 1.0,
+            "zero_noise": 0.02,
+            "effective_in": "gym_config.json: env.events.cb_start_mode.params"
+        },
+        "relax_levels": [],
+        "wrist_camera": {
+            "source": "work/wrist_cam_fit (11-10 fit, adopted 11-10)",
+            "pos": [
+                -0.0758,
+                0.0097,
+                0.0339
+            ],
+            "quat_wxyz": [
+                0.11256,
+                0.68549,
+                -0.70524,
+                -0.14167
+            ],
+            "intrinsics": [
+                603.117004394531,
+                602.418640136719,
+                326.727478027344,
+                251.933990478516
+            ],
+            "rand": {
+                "euler_range": [
+                    [
+                        -0.026,
+                        -0.026,
+                        -0.026
+                    ],
+                    [
+                        0.026,
+                        0.026,
+                        0.026
+                    ]
+                ],
+                "pos_range": [
+                    [
+                        -0.005,
+                        -0.005,
+                        0.0
+                    ],
+                    [
+                        0.005,
+                        0.005,
+                        0.005
+                    ]
+                ],
+                "focal_x_range": [
+                    -10,
+                    30
+                ],
+                "focal_y_range": [
+                    -10,
+                    30
+                ]
+            },
+            "note": "pos_range z one-sided [0, +5 mm]: probing on 11-10 showed z < -2.5 mm (link6 frame) puts the camera into the gripper mesh (black frames)"
+        }
+    }
+}

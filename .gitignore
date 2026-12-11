@@ -1,0 +1,12 @@
+# Local environment and runtime data: kept inside this repository so the
+# checkout is self-contained, but never committed (created by setup.sh).
+/.venv/
+/.tools/
+/.cache/
+/d/
+/datasets/
+/outputs/
+/logs/
+/asset_libs/
+/RoboSynChallenge/policy/pi05/.venv/
+/RoboSynChallenge/policy/sla/.venv/

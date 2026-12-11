@@ -1,0 +1,99 @@
+{
+  "python_expert": {
+    "name": "grid9",
+    "plan_attempts": 3,
+    "expert": {
+      "table_z": 0.825,
+      "max_step": 0.05,
+      "total": [
+        250,
+        660
+      ],
+      "clearance": true,
+      "tomato_hold_width": 0.04,
+      "handle_hold_width": 0.006,
+      "right_finger_drawer_min": 0.003,
+      "held_tomato_clear": 0.008,
+      "pull_min": 0.072,
+      "pull_max": 0.092,
+      "demo_time_scale": [
+        0.9,
+        1.1
+      ],
+      "right_finger_cabinet_min": 0.003,
+      "r_pitch_offset_deg": 0.0,
+      "release_finger_clear": 0.018,
+      "r_g_caps": [
+        1.0,
+        0.3,
+        0.22,
+        0.14
+      ],
+      "right_gripper_base_cabinet_min": 0.005,
+      "r_g_close_floor": 0.09,
+      "handle_dz": [
+        -0.0035,
+        -0.002
+      ]
+    },
+    "cam_check": {
+      "black_max": 0.2,
+      "max_redraw": 5,
+      "redraw": {
+        "cam_left_wrist": {
+          "pos_range": [
+            [
+              -0.005,
+              -0.005,
+              0.0
+            ],
+            [
+              0.005,
+              0.005,
+              0.005
+            ]
+          ],
+          "euler_range": [
+            [
+              -0.026,
+              -0.026,
+              -0.026
+            ],
+            [
+              0.026,
+              0.026,
+              0.026
+            ]
+          ]
+        },
+        "cam_right_wrist": {
+          "pos_range": [
+            [
+              -0.005,
+              -0.005,
+              0.0
+            ],
+            [
+              0.005,
+              0.005,
+              0.005
+            ]
+          ],
+          "euler_range": [
+            [
+              -0.026,
+              -0.026,
+              -0.026
+            ],
+            [
+              0.026,
+              0.026,
+              0.026
+            ]
+          ]
+        }
+      }
+    },
+    "postcheck_steps": 12
+  }
+}

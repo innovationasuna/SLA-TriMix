@@ -1,0 +1,4 @@
+newmtl switch_mount_dark
+Kd 0.025 0.029 0.027
+Ks 0.05 0.05 0.05
+Ns 20
