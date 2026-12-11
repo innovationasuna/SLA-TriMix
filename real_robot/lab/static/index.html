@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RoboSyn 实验台</title>
+<style>
+:root{--bg:#f4f4f2;--card:#fff;--fg:#1d1d1b;--mut:#6b6b66;--line:#deded9;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;
+--L:#2563eb;--R:#ea580c;--ours:#16a34a}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1f1f1d;--fg:#ecece8;--mut:#9b9b95;--line:#34342f;--acc:#4c8dff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}}
+*{box-sizing:border-box}
+img,svg,video{max-width:100%}
+html,body{overflow-x:hidden;max-width:100%}
+main,section,.card,header,nav{max-width:100%;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding-bottom:40px}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 12px calc(8px);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 0}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mut);white-space:nowrap}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.warn{color:var(--warn)}
+#stopBtn{margin-left:auto;background:var(--bad);color:#fff;border:0;border-radius:10px;font-weight:700;padding:10px 18px;font-size:16px}
+nav{display:flex;gap:4px;padding:8px 12px;overflow-x:auto}
+nav button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 6px;font-size:15px}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--mut);margin:6px 0 2px}
+select,input,textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+textarea{min-height:56px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:110px}
+button.b{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 12px;margin:4px 4px 0 0}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.g{background:var(--ok);color:#fff;border-color:var(--ok)}
+.st-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.st-big b{font-size:30px;line-height:1.1}
+.sbar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line);min-width:0}
+.sbar i{display:block;height:100%}.sbar .s{background:var(--ok)}.sbar .p{background:var(--warn)}.sbar .f{background:var(--bad)}
+.st-row{display:grid;grid-template-columns:minmax(4.5em,30%) 1fr 6.6em;gap:8px;align-items:center;padding:5px 4px;border-radius:6px;cursor:pointer}
+.st-row:hover,.st-row.on{background:var(--bg)}.st-row .n{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+.st-row .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.st-dim{margin-top:10px}.st-dim>div:first-child{font-size:13px;color:var(--mut);margin-bottom:2px}
+.st-strip{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.st-strip i{width:12px;height:12px;border-radius:3px;display:block}
+.st-x{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.st-x th,.st-x td{border:1px solid var(--line);padding:6px 4px;text-align:center}.st-x th{font-weight:500;color:var(--mut);word-break:break-all}
+.st-x td{cursor:pointer}.st-x td.on{outline:2px solid var(--acc);outline-offset:-2px}
+.fchip{display:inline-block;font-size:13px;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px;margin:4px 4px 0 0;cursor:pointer}
+.condrow{display:flex;align-items:center;flex-wrap:wrap}.condrow>span{flex:0 0 3.6em;margin-top:4px}.condrow button.b{padding:7px 12px}
+button.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:disabled{opacity:.45}
+.mut{color:var(--mut);font-size:13px}.err{color:var(--bad);font-size:13px}.okt{color:var(--ok)}
+.imgwrap{position:relative;width:100%;touch-action:manipulation}
+.imgwrap img{width:100%;display:block;border-radius:8px;background:#000;aspect-ratio:4/3;object-fit:contain}
+.mk{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:12px;font-weight:700;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.bx{position:absolute;border:2px solid #f59e0b;border-radius:4px;pointer-events:auto;cursor:pointer}
+.bx b{position:absolute;left:-2px;top:-20px;font-size:12px;background:#f59e0b;color:#000;padding:0 5px;border-radius:4px;white-space:nowrap}
+.bx.known{border-color:#16a34a}.bx.known b{background:#16a34a;color:#fff}
+.bx.sel{border-width:3px;border-color:#2563eb}
+.bx b small{font-weight:400;opacity:.85;margin-left:3px;font-size:10px}
+.mk.det::before{border-color:#f59e0b;background:rgba(245,158,11,.25);width:22px;height:22px}
+.mk::before{content:"";display:block;width:14px;height:14px;margin:0 auto;border:3px solid var(--ours);border-radius:50%;background:rgba(22,163,74,.25)}
+ul.list li.libg{display:block}
+.librow{display:flex;gap:8px;align-items:center;cursor:pointer}.librow img{width:44px;height:44px;object-fit:contain;background:#000;border-radius:4px}
+.libsm{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0 4px}
+.libsm>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--bg);border-radius:8px;padding:6px}
+.libsm img{width:80px;height:80px;object-fit:contain;background:#000;border-radius:4px}.libsm small{color:var(--mut);font-size:11px}
+.libsm button.b{margin:2px 0 0;padding:4px 10px;font-size:13px}
+ul.list li.rdet{display:block;padding:10px 0 14px;border-bottom:2px solid var(--acc);overflow-wrap:anywhere}
+ul.list li.trial.sel .tcontent{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.st-pts{cursor:pointer}
+.st-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.st-pl{font-size:12px;color:var(--mut);margin-bottom:2px}
+.st-pts .ring{display:none}.st-pts.hl .ring{display:inline}.st-hl .st-pts:not(.hl){opacity:.2}
+ul.list{list-style:none;padding:0;margin:6px 0}ul.list li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+ul.list li span{flex:1}
+svg.table{width:100%;height:auto;background:var(--bg);border-radius:8px;touch-action:manipulation}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.trial{cursor:pointer}
+ul.list li.trial{position:relative;overflow:hidden;padding:0;display:block}
+.tcontent{position:relative;z-index:1;background:var(--card);display:flex;gap:8px;align-items:center;padding:8px 2px;transition:transform .18s ease;touch-action:pan-y}
+.tcontent>span:first-child{flex:1}
+.tdel{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:var(--bad);color:#fff;font:inherit;font-weight:700}
+.badge{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media (max-width:640px){.vids{grid-template-columns:1fr}}
+.vids video{width:100%;border-radius:6px;background:#000}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid3 img{width:100%;border-radius:6px;background:#000;aspect-ratio:4/3;object-fit:contain}
+table.kv{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+table.kv td,table.kv th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.kv td:first-child,table.kv th:first-child{text-align:left}
+.hidden{display:none!important}
+pre.log{white-space:pre-wrap;font-size:11px;max-height:160px;overflow:auto;background:var(--bg);padding:6px;border-radius:6px}
+.switch{display:flex;align-items:center;gap:8px;margin:6px 0}.switch input{width:auto}
+.wrist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.wrist>div{border:3px solid transparent;border-radius:10px;padding:4px}
+.wrist>div.on{border-color:var(--acc)}
+.wrist img{width:100%;display:block;border-radius:6px;background:#000;aspect-ratio:4/3;object-fit:contain}
+.cur{font-size:16px;font-weight:700;margin:6px 0}
+.live{padding:6px}
+.live-main{width:100%;display:block;border-radius:8px;background:#000;aspect-ratio:4/3;object-fit:contain}
+.live-wrist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.live-wrist div{position:relative}
+.live-wrist img{width:100%;display:block;border-radius:6px;background:#000;aspect-ratio:4/3;object-fit:contain}
+.live-wrist span{position:absolute;left:6px;top:4px;font-size:12px;color:#fff;text-shadow:0 0 3px #000}
+.ctl{display:flex;gap:6px;margin-top:8px}.ctl .b{flex:1;margin:0;padding:12px 6px;font-size:16px}.ctl .big{flex:1.6;font-weight:700}
+details.card summary{cursor:pointer;padding:2px 0}
+.notice{border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--acc)}
+.notice.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:var(--ok)}
+.notice.bad{background:color-mix(in srgb,var(--bad) 14%,var(--card));border-color:var(--bad)}
+/* 相机视角对齐：官方画面和标记叠在实时画面上（都按 640×480 铺满同一个 4:3 框） */
+#alWrap{overflow:hidden;border-radius:8px}
+#alWrap .al-ov{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:transparent;border-radius:0}
+#alRef.blink{animation:alblink 1.2s steps(1) infinite}@keyframes alblink{0%{opacity:1}50%{opacity:0}}
+#alRef.diff{mix-blend-mode:difference}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.seg button.b{margin:0;padding:7px 10px;flex:1 0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>RoboSyn 实验台</h1>
+  <span class="chip" id="cCam">相机</span>
+  <span class="chip" id="cArm">机械臂</span>
+  <span class="chip" id="cSrv">模型</span>
+  <span class="chip" id="cRun">空闲</span>
+  <button id="stopBtn">停止</button>
+</header>
+<div id="armNote" class="hidden" style="margin:0 12px"></div>
+<nav>
+  <button data-t="exp" class="on">实验</button><button data-t="rec">记录</button>
+  <button data-t="cal">标定</button><button data-t="sta">状态</button>
+</nav>
+<main>
+<!-- ======================= 实验 ======================= -->
+<section id="t-exp">
+  <div class="card live">
+    <img class="live-main" data-xcam="middle" alt="中间相机">
+    <div class="live-wrist"><div><img data-xcam="left" alt="左腕"><span>左腕</span></div><div><img data-xcam="right" alt="右腕"><span>右腕</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div><label>任务</label><select id="task"></select></div>
+      <div><label>Checkpoint</label><select id="ckpt"></select></div>
+    </div>
+    <button class="b" id="loadSrv">加载模型</button> <span class="mut" id="srvMsg"></span>
+    <div class="row" style="align-items:flex-end;margin-top:4px">
+      <div><label>速度（%）</label><input id="speed" type="number" value="50" min="1" max="100" inputmode="numeric"></div>
+      <div><label>最长（秒）</label><input id="maxT" type="number" value="100" min="10" max="600" inputmode="numeric"></div>
+      <div><label>每次执行步数</label><input id="execN" type="number" value="10" min="1" max="50" inputmode="numeric" title="每次推理后执行多少步再推理下一段（模型一次给 50 步，官方评测用 10）"></div>
+      <label class="switch" style="flex:1.4"><input type="checkbox" id="dry">只打印，不动（dry run）</label>
+    </div>
+    <label class="switch" style="margin-top:4px"><input type="checkbox" id="rtc">RTC（执行时提前推理下一段，按时间对齐后接上）</label>
+    <label class="switch" style="margin-top:4px"><input type="checkbox" id="srtc">SimpleRTC（自带 RTC 的边执行边推理，不用再勾 RTC；生成新一段时沿用上一段没执行完的部分，交界更顺；过渡步数 = 每次执行步数）</label>
+    <label class="switch" style="margin-top:4px"><input type="checkbox" id="smooth">一欧元滤波（平滑臂关节指令，约 0.4 步滞后）</label>
+    <div id="condBox" style="margin-top:4px"></div>
+    <div class="ctl">
+      <button class="b" id="homeZero">回零</button>
+      <button class="b" id="homeStart" title="两臂以 10% 速度移到当前任务官方示范的平均起始姿态">起始姿态</button>
+      <button class="b g big" id="startBtn">开始实验</button>
+    </div>
+    <div class="mut" id="runMsg"></div>
+    <div class="hidden" id="resultCard">
+      <div class="cur">结果 <span class="mut" id="resTid"></span></div>
+      <div class="ctl">
+        <button class="b g" data-res="success">成功</button>
+        <button class="b" data-res="partial">部分成功</button>
+        <button class="b r" data-res="fail">失败</button>
+      </div>
+      <div class="mut" id="resMsg"></div>
+    </div>
+  </div>
+
+  <details class="card" id="placeBox" open>
+    <summary><b>物体位置与虚拟桌面</b> <span class="mut">（可选）</span></summary>
+    <div class="imgwrap" id="detWrap"><img class="live-main" id="detLive" alt="中间相机"></div>
+    <div class="ctl"><button class="b" id="detBg">拍空桌背景</button>
+      <label class="switch" style="flex:1.4"><input type="checkbox" id="detAuto" checked>按识别结果自动切换任务</label></div>
+    <div class="hidden" id="teachBox">
+      <div class="row" style="align-items:flex-end"><div><label>这个框里是</label><select id="teachSel"></select></div>
+        <button class="b g" id="teachOk" style="flex:0 0 auto">记住</button><button class="b" id="teachCancel" style="flex:0 0 auto">取消</button></div>
+    </div>
+    <div class="mut" id="detStatus"></div>
+    <div class="err" id="calWarn"></div>
+    <ul class="list" id="objList"></ul>
+    <details><summary class="mut">物体库</summary><ul class="list" id="libList"></ul></details>
+    <svg class="table" id="tableSvg" viewBox="0 0 150 104"></svg>
+    <div class="legend" id="tblLegend"></div>
+    <div class="row">
+      <label class="switch"><input type="checkbox" id="lyPlace" checked>可摆放范围</label>
+      <label class="switch"><input type="checkbox" id="lyReal" checked>官方示范位置</label>
+      <label class="switch"><input type="checkbox" id="lyHist">历史实验</label>
+    </div>
+  </details>
+</section>
+
+<!-- ======================= 记录 ======================= -->
+<section id="t-rec" class="hidden">
+  <div class="card">
+    <h2>成功率统计</h2>
+    <div class="row"><div><label>任务</label><select id="recTask"><option value="">全部</option></select></div>
+      <div><label>模型</label><select id="recCkpt"><option value="">全部</option></select></div></div>
+    <div class="row"><div><label>桌布</label><select data-stf="tablecloth"></select></div>
+      <div><label>光照</label><select data-stf="lighting"></select></div>
+      <div><label>干扰物</label><select data-stf="distractors"></select></div>
+      <div><label>RTC</label><select data-stf="rtc"></select></div>
+      <div><label>SimpleRTC</label><select data-stf="srtc"></select></div>
+      <div><label>滤波</label><select data-stf="smooth"></select></div>
+      <div><label>执行步数</label><select data-stf="exec"></select></div>
+      <div><label>速度</label><select data-stf="speed"></select></div></div>
+    <div id="stFilt"></div>
+    <div id="stBox"></div>
+  </div>
+  <div class="card">
+    <h2>实验记录 <span class="mut" id="recCount" style="font-weight:400"></span></h2>
+    <ul class="list" id="recList"></ul>
+  </div>
+</section>
+
+<!-- ======================= 标定 ======================= -->
+<section id="t-cal" class="hidden">
+  <details class="card" id="alignBox">
+    <summary><b>相机视角对齐</b> <span class="mut">（把中间相机调成官方顶部相机的视角）</span></summary>
+    <div class="imgwrap" id="alWrap">
+      <img class="live-main" id="alLive" alt="中间相机">
+      <img class="al-ov hidden" id="alRef" alt="">
+      <svg class="al-ov" id="alSvg" viewBox="0 0 640 480"></svg>
+    </div>
+    <div class="mut" id="alArm"></div>
+    <div class="row" style="align-items:flex-end;margin-top:6px">
+      <div><label>参考姿态</label><select id="alSel"></select></div>
+      <button class="b p" id="alGo" style="flex:0 0 auto">移到参考姿态</button>
+      <button class="b" id="alBack" style="flex:0 0 auto">原路返回并回零</button>
+    </div>
+    <div class="notice hidden" id="alMsg"></div>
+    <label>叠加官方画面</label>
+    <div class="seg" id="alMode">
+      <button class="b p" data-am="none">不叠加</button><button class="b" data-am="blend">半透明</button><button class="b" data-am="edge">轮廓线</button><button class="b" data-am="blink">闪烁</button><button class="b" data-am="diff">差异</button>
+    </div>
+    <div class="row" style="align-items:center"><label class="switch" style="flex:0 0 auto;margin-right:8px">透明度</label><input type="range" id="alOp" min="10" max="90" value="50" style="flex:4;padding:0"></div>
+    <label class="switch"><input type="checkbox" id="alMk" checked>显示手臂位置标记（按官方相机模型画出当前关节角下手臂应在的位置）</label>
+    <details><summary class="mut">怎么用 · 官方相机目标位置</summary>
+      <div class="mut" id="alHelp" style="font-size:14px"></div>
+    </details>
+  </details>
+  <div class="card live">
+    <div class="imgwrap" id="calWrap"><img class="live-main" id="calLive" data-ccam="middle" alt="中间相机"></div>
+    <div class="live-wrist">
+      <div data-warm="left"><img data-wcam="left" alt="左腕"><span>左腕</span></div>
+      <div data-warm="right"><img data-wcam="right" alt="右腕"><span>右腕</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="notice" id="calStep">选一个标定点，手臂会移过去（离桌约 3 cm，竖直朝下，速度 10%）</div>
+    <div class="ctl">
+      <button class="b g big" id="calOk" disabled>确认这个点</button>
+      <button class="b" id="calBg">重拍背景</button>
+      <button class="b" id="calManual">手动点</button>
+    </div>
+    <div class="cur" id="calCount">已记录 0 个点（至少 4 个，建议 6–8 个）</div>
+    <ul class="list" id="calList"></ul>
+    <div class="ctl"><button class="b p" id="calSolve">计算并保存</button><button class="b" id="calClear">清空重来</button></div>
+    <div class="mut" id="calMsg"></div>
+  </div>
+  <div class="card">
+    <div class="cur" id="calCur">当前：—</div>
+    <div id="calPoses"></div>
+    <div><button class="b" data-goto="ZL">左臂回零</button><button class="b" data-goto="ZR">右臂回零</button></div>
+    <div class="notice hidden" id="gotoMsg"></div>
+    <details><summary class="mut">在虚拟桌面上任选位置</summary>
+      <div class="row"><div><label>移动哪只手臂</label><select id="calArm"><option value="left">左臂</option><option value="right">右臂</option></select></div></div>
+      <svg class="table" id="calSvg" viewBox="0 0 150 104"></svg>
+    </details>
+  </div>
+</section>
+
+<!-- ======================= 状态 ======================= -->
+<section id="t-sta" class="hidden">
+  <div class="card">
+    <h2>相机</h2>
+    <div class="grid3"><img data-cam="left" alt="左腕"><img data-cam="middle" alt="中间"><img data-cam="right" alt="右腕"></div>
+  </div>
+  <div class="card">
+    <h2>机械臂</h2>
+    <table class="kv" id="armTbl"></table>
+  </div>
+  <div class="card">
+    <h2>推理服务日志</h2>
+    <pre class="log" id="srvLog"></pre>
+    <button class="b" id="srvStop">停止推理服务</button>
+    <div class="mut" id="diskMsg"></div>
+  </div>
+</section>
+</main>
+
+<script>
+function reportErr(m,stack){try{fetch('/api/clientlog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({m:String(m),stack:String(stack||''),ua:navigator.userAgent,url:location.href})})}catch(e){}}
+window.addEventListener('error',e=>reportErr(e.message+' @'+e.lineno+':'+e.colno,e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>reportErr('promise: '+(e.reason&&e.reason.message||e.reason),e.reason&&e.reason.stack));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let CFG=null, ST=null, objs=[], lastTrial=null, histTrials=[];
+const api=async(u,o={})=>{const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o,body:o.body?JSON.stringify(o.body):undefined});
+  const j=await r.json().catch(()=>({error:r.statusText}));if(!r.ok){const e=new Error(j.error||r.statusText);e.data=j;e.status=r.status;throw e}return j};
+const fmt=(v,n=3)=>v==null?'—':Number(v).toFixed(n);
+const tsStr=t=>{const d=new Date(t*1000);return `${d.getMonth()+1}-${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+
+// ---------- tabs
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['exp','rec','cal','sta'].forEach(t=>$('#t-'+t).classList.toggle('hidden',t!==b.dataset.t));
+  CUR_TAB=b.dataset.t;
+  $$('#t-sta img[data-cam]').forEach(im=>live(im,im.dataset.cam,'sta',400,60));
+  $$('#t-cal img[data-wcam]').forEach(im=>live(im,im.dataset.wcam,'cal',320,55));
+  $$('#t-cal img[data-ccam]').forEach(im=>live(im,'middle','cal',480,60));
+  $$('#t-exp img[data-xcam]').forEach(im=>live(im,im.dataset.xcam,'exp',320,55));
+  if(b.dataset.t==='rec'){closeTrial();loadTrials()} if(b.dataset.t==='cal')loadPairs();});
+
+// ---------- live view: 拉取式，上一帧加载完才请求下一帧，网络慢时不积压旧帧
+let CUR_TAB='exp';
+const LIVES=new Set();
+function live(img,cam,tab,w,q,cond){
+  img._args=[cam,tab,w,q,cond]; LIVES.add(img);
+  if(img._live)return; img._live=true;
+  const next=()=>{if(CUR_TAB!==tab||document.hidden||(cond&&!cond())){img._live=false;return}
+    img._t=Date.now(); img.src=`/snapshot/${cam}.jpg?w=${w}&q=${q}&t=${Date.now()}`};
+  img.onload=()=>setTimeout(next,80); img.onerror=()=>setTimeout(next,1000); next();
+}
+// 看门狗：切标签、锁屏回来、某一帧卡住（>6 s 没加载完）时自动重新拉流
+setInterval(()=>LIVES.forEach(img=>{const [cam,tab,w,q,cond]=img._args;
+  if(CUR_TAB!==tab||document.hidden||(cond&&!cond()))return;
+  if(!img._live||Date.now()-(img._t||0)>6000){img._live=false;live(img,cam,tab,w,q,cond)}}),1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){
+  $$('#t-sta img[data-cam]').forEach(im=>live(im,im.dataset.cam,'sta',400,60));
+  $$('#t-cal img[data-wcam]').forEach(im=>live(im,im.dataset.wcam,'cal',320,55));
+  $$('#t-cal img[data-ccam]').forEach(im=>live(im,'middle','cal',480,60));
+  $$('#t-exp img[data-xcam]').forEach(im=>live(im,im.dataset.xcam,'exp',320,55))}});
+
+// ---------- homography
+function applyH(H,u,v){const x=H[0][0]*u+H[0][1]*v+H[0][2],y=H[1][0]*u+H[1][1]*v+H[1][2],w=H[2][0]*u+H[2][1]*v+H[2][2];return [x/w,y/w]}
+function imgUV(ev,img){const r=img.getBoundingClientRect();const nw=img.naturalWidth,nh=img.naturalHeight;
+  // object-fit: contain 的实际显示区域
+  const s=Math.min(r.width/nw,r.height/nh),dw=nw*s,dh=nh*s,ox=(r.width-dw)/2,oy=(r.height-dh)/2;
+  const u=(ev.clientX-r.left-ox)/s,v=(ev.clientY-r.top-oy)/s; if(u<0||v<0||u>nw||v>nh)return null;
+  return {u,v,px:(ev.clientX-r.left)/r.width*100,py:(ev.clientY-r.top)/r.height*100}}
+function uvToPct(img,u,v){const r=img.getBoundingClientRect();const nw=img.naturalWidth||640,nh=img.naturalHeight||480;
+  const s=Math.min(r.width/nw,r.height/nh),ox=(r.width-nw*s)/2,oy=(r.height-nh*s)/2;return [(ox+u*s)/r.width*100,(oy+v*s)/r.height*100]}
+function refreshSnap(sel){$(sel).src='/snapshot/middle.jpg?t='+Date.now()}
+
+// ---------- config
+async function loadCfg(){
+  CFG=await api('/api/config');
+  const tasks=Object.keys(CFG.checkpoints).sort();
+  $('#task').innerHTML=tasks.map(t=>`<option>${t}</option>`).join('');
+  $('#recTask').innerHTML='<option value="">全部</option>'+tasks.map(t=>`<option>${t}</option>`).join('');
+  const saved=localStorageGet('task'); if(saved&&tasks.includes(saved))$('#task').value=saved;
+  for(const [n,f] of [['renderPoses',renderPoses],['calWarn',calWarn],['onTask',onTask],['renderCond',renderCond]]){try{f()}catch(e){reportErr(n+': '+e.message,e.stack)}}
+}
+function localStorageGet(k){try{return localStorage.getItem('rs_'+k)}catch(e){return null}}
+function localStorageSet(k,v){try{localStorage.setItem('rs_'+k,v)}catch(e){}}
+function onTask(){
+  const t=$('#task').value; localStorageSet('task',t);
+  $('#ckpt').innerHTML=(CFG.checkpoints[t]||[]).map(c=>`<option value="${c.path}">${c.step} · ${c.exp}</option>`).join('');  // 步数在前：手机上框窄，实验名里的 s30k 容易被误看成步数
+  ckptHint();
+  objs=[]; renderObjs(); loadHist();
+}
+let detTaskAtManual;  // 手动选任务时的识别结果；识别结果变了（换了物体）才重新自动切换
+$('#task').onchange=()=>{detTaskAtManual=(DET&&DET.task)||null;onTask()};
+function calWarn(){$('#calWarn').textContent=CFG.calibration?`已标定（平均误差 ${(CFG.calibration.err_mean_m*100).toFixed(1)} cm）`:'还没标定：位置只记录画面像素，虚拟桌面上不显示。先到"标定"页做一次。';
+  $('#calWarn').className=CFG.calibration?'mut':'err'}
+
+// ---------- 物体识别（教学式）
+let DET=null, detSel=null, detTaskVote=null;
+function allLabels(){const set=new Set();Object.values(CFG.objects||{}).forEach(o=>(o.objects||[]).forEach(x=>set.add(x)));
+  ['铃','番茄','抽屉柜','勺子','叉子','盘子','杯子','瓶子','牛奶','篮子','笔','笔筒','移液管','烧杯','搅拌器','试管','试管架','离心管','刷子','簸箕','方块'].forEach(x=>set.add(x));
+  LIB_LABELS.forEach(x=>set.add(x));return [...set]}   // 教过的自定义名字也列出来
+let LIB_LABELS=[], LIB_OPEN=new Set();
+const NEWNAME='＋ 新名字…';
+function detOpen(){return !$('#t-exp').classList.contains('hidden')&&$('#placeBox').open}
+function placeOpened(){if($('#placeBox').open){live($('#detLive'),'middle','exp',480,60,()=>$('#placeBox').open);loadLib()}}
+$('#placeBox').addEventListener('toggle',placeOpened);placeOpened();   // 默认展开：页面打开时就拉画面
+function renderObjs(){
+  $('#objList').innerHTML=objs.map(o=>`<li><span><b style="color:${objColor($('#task').value,o.name)}">${o.name}</b> ${o.x!=null?`x ${fmt(o.x,2)} m，y ${fmt(o.y,2)} m`:`像素 (${o.u|0}, ${o.v|0})`}</span></li>`).join('');
+  drawTable($('#tableSvg'),$('#task').value,objs,{place:$('#lyPlace').checked,real:$('#lyReal').checked,hist:$('#lyHist').checked?histTrials:[]});drawLegend($('#tblLegend'),$('#task').value);
+}
+['#lyPlace','#lyReal','#lyHist'].forEach(s=>$(s).onchange=renderObjs);
+async function loadHist(){try{const all=await api('/api/trials');histTrials=all.filter(t=>t.task===$('#task').value&&t.result&&!t.camera_moved)}catch(e){histTrials=[]} renderObjs()}
+function drawBoxes(){$$('#detWrap .bx').forEach(e=>e.remove());if(!DET)return;const w=$('#detWrap');
+  DET.objects.forEach((o,i)=>{const [x,y,bw,bh]=o.bbox;const d=document.createElement('div');d.className='bx'+(o.label?' known':'')+(detSel===i?' sel':'');
+    d.style.left=x/DET.w*100+'%';d.style.top=y/DET.h*100+'%';d.style.width=bw/DET.w*100+'%';d.style.height=bh/DET.h*100+'%';
+    d.innerHTML=`<b>${o.label||'?'}${o.label&&o.src?`<small>${o.src==='det'?'模型':'库'}</small>`:''}</b>`;d.onclick=ev=>{ev.stopPropagation();detSel=i;$('#teachBox').classList.remove('hidden');
+      $('#teachSel').innerHTML=allLabels().map(l=>`<option ${l===o.label?'selected':''}>${l}</option>`).join('')+`<option>${NEWNAME}</option>`;drawBoxes()};w.appendChild(d)})}
+async function detTick(){if(!detOpen())return;
+  if(ST&&ST.trial){if(DET){DET=null;drawBoxes()}$('#detStatus').textContent='实验运行中，暂停识别。';return}   // 推理期间不识别（11-11 用户）
+  try{DET=await api('/api/objs/detect')}catch(e){DET=null;drawBoxes();return}
+  if(detSel!=null&&detSel>=DET.objects.length)detSel=null;
+  const known=DET.objects.filter(o=>o.label);
+  // 自动切换任务（连续两次一致才切，实验运行中不切）
+  if(detTaskAtManual!==undefined&&DET.task!==detTaskAtManual)detTaskAtManual=undefined;
+  if($('#detAuto').checked&&detTaskAtManual===undefined&&DET.task&&DET.task!==$('#task').value&&!(ST&&ST.trial)&&(CFG.checkpoints[DET.task])){
+    if(detTaskVote===DET.task){$('#task').value=DET.task;onTask();detTaskVote=null}else detTaskVote=DET.task}else detTaskVote=null;
+  detStatus();
+  const moved=false;   // 11-11 用户定：一律按当前标定估位置，相机在支架上的小偏差不提示
+  if(moved){$('#calWarn').textContent=DET.detector?'中间相机位置和拍背景/标定时不一样：桌面位置不准（物体名字不受影响）。相机固定好后重拍空桌背景，再到"标定"页重新标定。':'中间相机位置和拍背景/标定时不一样：识别和桌面位置都不准。相机固定好后重拍空桌背景，再到"标定"页重新标定。';$('#calWarn').className='err';$('#calWarn').dataset.moved='1'}
+  else if($('#calWarn').dataset.moved){delete $('#calWarn').dataset.moved;calWarn()}
+  objs=ofTask($('#task').value,known.map(o=>({name:o.label,u:+o.u.toFixed(1),v:+o.v.toFixed(1),...(o.x!=null?{x:o.x,y:o.y}:{})})));
+  renderObjs();drawBoxes()}
+setInterval(detTick,700);
+// 识别栏状态：检测模型有没有加载、没拍背景时能做什么、画面尺寸不对时的提示
+function detStatus(){if(!DET)return;const s=[];
+  if(!DET.detector)s.push('检测模型没加载，只用物体库认物体'+(DET.detector_err?`（${DET.detector_err}）`:'')+'。');   // 加载成功时不提示（11-11 用户）
+  if(DET.has_bg===false)s.push('还没拍空桌背景：只显示检测模型认识的物体；桌面位置要拍过背景并标定后才记录。');
+  if(DET.w&&DET.h&&(DET.w!==640||DET.h!==480))s.push(`中间相机画面是 ${DET.w}×${DET.h}，不是 640×480：识别会变差。请按 COMMANDS.md 以 640×480 重启相机。`);
+  $('#detStatus').textContent=s.join(' ')}
+$('#detBg').onclick=async()=>{try{await api('/api/objs/bg',{method:'POST',body:{}})}catch(e){}};
+$('#teachCancel').onclick=()=>{detSel=null;$('#teachBox').classList.add('hidden');drawBoxes()};
+$('#teachSel').onchange=()=>{if($('#teachSel').value!==NEWNAME)return;const n=(prompt('这个物体叫什么？（20 字以内）')||'').trim();
+  if(!n){$('#teachSel').selectedIndex=0;return}const op=document.createElement('option');op.textContent=n;$('#teachSel').insertBefore(op,$('#teachSel').lastElementChild);$('#teachSel').value=n};
+$('#teachOk').onclick=async()=>{if(detSel==null||!DET)return;const o=DET.objects[detSel];if($('#teachSel').value===NEWNAME)return;
+  try{await api('/api/objs/register',{method:'POST',body:{label:$('#teachSel').value,bbox:o.bbox}});detSel=null;$('#teachBox').classList.add('hidden');loadLib()}catch(e){}};
+async function loadLib(){try{const lib=await api('/api/objs/lib');LIB_LABELS=lib.map(o=>o.label);
+  // 每个名字一行，点开看全部样本，可以单张删除；"全部删除"删掉这个名字下所有样本
+  $('#libList').innerHTML=lib.map(o=>{const op=LIB_OPEN.has(o.label),ss=[...(o.samples||[])].sort((a,b)=>(b.time||0)-(a.time||0));
+    return `<li class="libg"><div class="librow" data-lo="${o.label}"><img src="/objcrop/${o.crop}"><span style="flex:1">${op?'▾':'▸'} ${o.label} · ${o.n} 个样本${o.n_official?`（官方 ${o.n_official}）`:''}</span><button class="b" data-dl="${o.label}">全部删除</button></div>
+    ${op?`<div class="libsm">${ss.map(s=>`<div><img src="/objcrop/${s.crop}"><small>${s.time?tsStr(s.time):''}${s.src==='official'?' 官方':''}</small><button class="b" data-dc="${s.crop}" data-dt="${s.time}">删除</button></div>`).join('')}</div>`:''}</li>`}).join('')||'<li class="mut">还没有</li>';
+  $$('#libList [data-lo]').forEach(r=>r.onclick=ev=>{if(ev.target.closest('button'))return;const l=r.dataset.lo;LIB_OPEN.has(l)?LIB_OPEN.delete(l):LIB_OPEN.add(l);loadLib()});
+  $$('#libList [data-dc]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api('/api/objs/lib',{method:'POST',body:{delete_sample:{crop:b.dataset.dc,time:+b.dataset.dt}}})}catch(e){}loadLib()});
+  $$('[data-dl]').forEach(b=>b.onclick=async()=>{await api('/api/objs/lib',{method:'POST',body:{delete_label:b.dataset.dl}});loadLib()})}catch(e){}}
+
+// ---------- virtual table
+const XMIN=0.118,XMAX=0.95,YMIN=-0.6,YMAX=0.6,TH=104; // 世界坐标：x 向前（屏幕上方），y 向左（屏幕左方）；125 单位/米
+const sx=y=>(YMAX-y)*125, sy=x=>(XMAX-x)*125;
+const ARMC={left:'#2563eb',right:'#ea580c'};
+function placeObjs(task){return ((CFG.placement||{}).tasks||{})[task]?.objects||[]}
+// 每个任务自己的物体（objects.json + 摆放范围里的名字）。虚拟桌面只画这些，桌上别的任务的物品当干扰物，不画也不记进实验物体
+const EXTRA_TASK_OBJS={sample_loading:['试管'],handle_basket:['牛奶']};
+function taskObjNames(task){return new Set([...(((CFG.objects||{})[task]||{}).objects||[]),...placeObjs(task).map(o=>o.label),...(EXTRA_TASK_OBJS[task]||[])])}
+// 只留这个任务的物体，并按可摆放范围里的顺序排（table：勺子、盘子、叉子，和桌上左中右一致）
+function ofTask(task,list){const s=taskObjNames(task),ord=placeObjs(task).map(o=>o.label),rk=n=>(ord.indexOf(n)+1)||99;
+  return (s.size?(list||[]).filter(o=>s.has(o.name)):[...(list||[])]).sort((a,b)=>rk(a.name)-rk(b.name))}
+function objColor(task,name){const o=placeObjs(task).find(o=>o.label===name);return o?o.color:'var(--ours)'}
+function pts(poly){return poly.map(([x,y])=>sx(y).toFixed(2)+','+sy(x).toFixed(2)).join(' ')}
+// 九宫格（按铃第六版范围）：虚线切分只画在范围内，格号 = 行×3+列，行按 x 近→远、列按 y 右→左；格号放在格子落在范围内那部分的中心
+function inPoly(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [x1,y1]=poly[i],[x2,y2]=poly[j];
+  if((y1>y)!==(y2>y)&&x<x1+(y-y1)*(x2-x1)/(y2-y1))c=!c}return c}
+function cellCenter(poly,x0,x1,y0,y1){let sx_=0,sy_=0,n=0;for(let i=0;i<14;i++)for(let j=0;j<14;j++){const x=x0+(x1-x0)*(i+.5)/14,y=y0+(y1-y0)*(j+.5)/14;
+  if(inPoly(x,y,poly)){sx_+=x;sy_+=y;n++}}return n?[sx_/n,sy_/n]:null}
+function grid9Svg(o,cid){const g=o.grid9,X=g.x_cuts;
+  let h=`<defs><clipPath id="${cid}">${o.region.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</clipPath></defs><g clip-path="url(#${cid})" stroke="${o.color}" stroke-width=".35" stroke-dasharray="1.2 .8" fill="none">`;
+  for(const x of X.slice(1,-1))h+=`<line x1="0" x2="150" y1="${sy(x)}" y2="${sy(x)}"/>`;
+  g.y_cuts.forEach((ys,r)=>{for(const y of ys.slice(1,-1))h+=`<line x1="${sx(y)}" x2="${sx(y)}" y1="${sy(X[r+1])}" y2="${sy(X[r])}"/>`});
+  h+='</g>';
+  // label_at = corner：格号放在格子左上角（远端、靠左），和别的物体重叠的格子（如 table 的盘子框）不挤在一起
+  g.y_cuts.forEach((ys,r)=>{for(let c=0;c<3;c++){const m=g.label_at==='corner'?[X[r+1]-0.016,ys[c+1]-0.012]:cellCenter(o.region[0],X[r],X[r+1],ys[c],ys[c+1]);
+    if(m)h+=`<text x="${sx(m[1])}" y="${sy(m[0])+1}" font-size="2.8" text-anchor="middle" font-weight="700" fill="${o.color}" fill-opacity=".75">${r*3+c}</text>`}});
+  return h}
+function drawTable(svg,task,ours,ly){
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const tableFill=dark?'#2a2a27':'#fbfaf6', grid=dark?'#3a3a35':'#ecebe4', ink=dark?'#cfcfc8':'#55554f';
+  let h=`<rect x="0" y="0" width="150" height="${TH}" rx="3" fill="${tableFill}"/>`;
+  for(let x=0.2;x<=0.9001;x+=0.1)h+=`<line x1="0" x2="150" y1="${sy(x)}" y2="${sy(x)}" stroke="${grid}" stroke-width=".3"/>`;
+  for(let y=-0.5;y<=0.5001;y+=0.1)h+=`<line y1="0" y2="${TH}" x1="${sx(y)}" x2="${sx(y)}" stroke="${grid}" stroke-width=".3"/>`;
+  for(let x=0.3;x<=0.9001;x+=0.2)h+=`<text x="1.5" y="${sy(x)-.8}" font-size="2.6" fill="${ink}" fill-opacity=".7">${x.toFixed(1)} m</text>`;
+  if(ly.place)for(const o of placeObjs(task).filter(o=>!ly.only||o.label===ly.only)){
+    for(const poly of o.region)h+=`<polygon points="${pts(poly)}" fill="${o.color}" fill-opacity=".16" stroke="${o.color}" stroke-width=".5" stroke-linejoin="round"/>`;
+    if(o.grid9)h+=grid9Svg(o,`clip_${svg.id}_${o.key}`);}
+  if(ly.real)for(const o of placeObjs(task))for(const [x,y] of o.real)h+=`<circle cx="${sx(y)}" cy="${sy(x)}" r=".7" fill="${o.color}" fill-opacity=".55"/>`;
+  if(ly.ws){const ws=(CFG.workspace.tasks||{})[task];if(ws)for(const arm of ['left','right'])
+    for(const p of ws.arms[arm]['45']||[])h+=`<polygon points="${pts(p)}" fill="${ARMC[arm]}" fill-opacity=".07" stroke="${ARMC[arm]}" stroke-opacity=".5" stroke-width=".3"/>`;}
+  for(const t of ly.hist||[])for(const o of ofTask(t.task,t.objects))if(o.x!=null){const c=t.result==='success'?'#1a7f37':t.result==='fail'?'#cf222e':'#9a6700';
+    h+=`<rect x="${sx(o.y)-1}" y="${sy(o.x)-1}" width="2" height="2" rx=".4" fill="${c}" fill-opacity=".85"/>`}
+  // 成功率位置分布：成功 = 绿色实心点，失败 = 红叉，部分成功 = 黄色空心圈；先画失败再画成功，透明的大圈是点击范围
+  const k=ly.ms||1;   // 放大显示的小桌面里把点缩小，保持屏幕上的大小
+  for(const p of [...(ly.pts||[])].sort((a,b)=>(a.res==='success')-(b.res==='success'))){const X=sx(p.y),Y=sy(p.x);
+    const m=p.res==='success'?`<circle cx="${X}" cy="${Y}" r="${1.5*k}" style="fill:var(--ok)" fill-opacity=".8" stroke="${tableFill}" stroke-width="${.3*k}"/>`
+      :p.res==='fail'?`<path d="M${X-1.3*k},${Y-1.3*k}L${X+1.3*k},${Y+1.3*k}M${X-1.3*k},${Y+1.3*k}L${X+1.3*k},${Y-1.3*k}" style="stroke:var(--bad)" stroke-width="${.8*k}" stroke-linecap="round"/>`
+      :`<circle cx="${X}" cy="${Y}" r="${1.3*k}" fill="none" style="stroke:var(--warn)" stroke-width="${.7*k}"/>`;
+    h+=`<g class="st-pts" data-tid="${p.tid}"><title>${p.title||''}</title>${m}<circle class="ring" cx="${X}" cy="${Y}" r="${2.6*k}" fill="none" stroke="${ink}" stroke-width="${.5*k}"/><circle cx="${X}" cy="${Y}" r="${3*k}" fill="transparent"/></g>`}
+  // 机器人
+  const bl=CFG.robot.base_left,br=CFG.robot.base_right;
+  h+=`<rect x="${sx(bl[1])-10}" y="${sy(0.2)}" width="${sx(br[1])-sx(bl[1])+20}" height="${TH-sy(0.2)+3}" rx="3" fill="${dark?'#45453f':'#3b3b37'}"/>`;
+  h+=`<text x="75" y="${TH-2.2}" font-size="2.8" text-anchor="middle" fill="#fff" fill-opacity=".8">机器人</text>`;
+  for(const [arm,b] of [['left',bl],['right',br]])
+    h+=`<circle cx="${sx(b[1])}" cy="${sy(b[0])}" r="3" fill="${ARMC[arm]}" stroke="${tableFill}" stroke-width=".8"/><text x="${sx(b[1])}" y="${TH-2.2}" font-size="3" text-anchor="middle" fill="#fff" font-weight="700">${arm==='left'?'左臂':'右臂'}</text>`;
+  if(ly.tcp&&ST&&ST.arms)for(const a of ['left','right']){const t=ST.arms[a]&&ST.arms[a].tcp;if(t)h+=`<path d="M${sx(t.y)-2},${sy(t.x)} h4 M${sx(t.y)},${sy(t.x)-2} v4" stroke="${ARMC[a]}" stroke-width=".7"/>`}
+  for(const o of ours)if(o.x!=null){const c=objColor(task,o.name);
+    h+=`<circle cx="${sx(o.y)}" cy="${sy(o.x)}" r="2.4" fill="${c}" fill-opacity=".25" stroke="${c}" stroke-width=".9"/><circle cx="${sx(o.y)}" cy="${sy(o.x)}" r=".6" fill="${c}"/>`+
+      `<text x="${sx(o.y)}" y="${sy(o.x)-3.6}" font-size="3.2" text-anchor="middle" font-weight="700" fill="${c}" stroke="${tableFill}" stroke-width=".8" paint-order="stroke">${o.name}</text>`}
+  svg.innerHTML=h;
+}
+function drawLegend(el,task){const os=placeObjs(task);
+  el.innerHTML=os.map(o=>`<span><i style="background:${o.color}"></i>${o.label}${o.reliable?'':'（仿真区域不可靠）'}</span>`).join('')+
+   os.filter(o=>o.note).map(o=>`<span class="mut">${o.note}</span>`).join('')+
+   '<span class="mut">色块：可摆放范围 · 小点：官方示范 · 粗圈：本次</span>';}
+// ---------- serve
+// 选中的 checkpoint 与已加载的不同时提示（还没点"加载模型"）
+function ckptHint(){const sv=ST&&ST.serve,h=sv&&sv.ready&&sv.health,sel=$('#ckpt').value;if(!sel||!h)return;
+  const step=p=>p.split('/').pop(),same=h.ckpt.replace(/\/+$/,'')===sel.replace(/\/+$/,'');
+  const m=$('#srvMsg');if(!same){m.textContent=`已选 ${step(sel)}，还没加载（当前是 ${step(h.ckpt)}）`;m.dataset.hint='1'}
+  else if(m.dataset.hint){m.textContent='';delete m.dataset.hint}}
+$('#ckpt').onchange=ckptHint;
+$('#loadSrv').onclick=async()=>{try{$('#srvMsg').textContent='启动中…（约 1–2 分钟）';await api('/api/serve/start',{method:'POST',body:{task:$('#task').value,ckpt:$('#ckpt').value}})}catch(e){$('#srvMsg').textContent=e.message}};
+$('#srvStop').onclick=async()=>{try{await api('/api/serve/stop',{method:'POST',body:{}})}catch(e){alert(e.message)}};
+
+// ---------- run
+async function home(mode){try{$('#runMsg').textContent='发送中…';const r=await api('/api/home',{method:'POST',body:{mode,task:$('#task').value}});
+  if(mode==='zero')watchHome(['left','right'],t=>$('#runMsg').textContent=t);else watchPose(r.target,t=>$('#runMsg').textContent=t)}catch(e){$('#runMsg').textContent=e.message}}
+$('#homeZero').onclick=()=>home('zero');
+$('#homeStart').onclick=()=>home('start');
+// 起始姿态：两臂 6 个关节都离目标 <0.02 rad 并保持 1 s 算到位，30 s 没到提示
+function watchPose(target,show){const t0=Date.now();let okSince=0;show('两臂移到起始姿态中（速度 10%）…');
+  const iv=setInterval(()=>{const a=(ST&&ST.arms)||{};
+    const done=['left','right'].every(k=>a[k]&&a[k].age<1&&a[k].q.slice(0,6).every((v,i)=>Math.abs(v-target[k][i])<0.02));
+    if(done){if(!okSince)okSince=Date.now();if(Date.now()-okSince>1000){clearInterval(iv);show('两臂已到起始姿态，可以开始实验')}}else okSince=0;
+    if(Date.now()-t0>30000){clearInterval(iv);show('30 秒内没到起始姿态，看一下机械臂')}},300)}
+// 实验条件（桌布/光照/干扰物）：选项来自 data/conditions.json；记住上次的选择，再点一次已选的取消
+let COND={};try{COND=JSON.parse(localStorageGet('cond')||'{}')||{}}catch(e){COND={}}
+const COND_ORDER=['tablecloth','lighting','distractors'];
+{const v=+localStorageGet('execN');if(v>=1&&v<=50)$('#execN').value=v}   // 记住上次的每次执行步数
+function condEntries(){return Object.entries(CFG.conditions||{}).sort((a,b)=>((COND_ORDER.indexOf(a[0])+1)||99)-((COND_ORDER.indexOf(b[0])+1)||99))}
+function condRows(cur,attr){return condEntries().map(([k,c])=>`<div class="condrow"><span class="mut">${c.label}</span>${c.options.map(o=>`<button class="b${cur[k]===o?' p':''}" ${attr}="${k}" data-cv="${o}">${o}</button>`).join('')}</div>`).join('')}
+function renderCond(){for(const k of Object.keys(COND))if(!(CFG.conditions||{})[k]||!CFG.conditions[k].options.includes(COND[k]))delete COND[k];
+  $('#condBox').innerHTML=condRows(COND,'data-ck');
+  $$('#condBox [data-ck]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck,v=b.dataset.cv;if(COND[k]===v)delete COND[k];else COND[k]=v;localStorageSet('cond',JSON.stringify(COND));renderCond()})}
+function condText(c){c=c||{};return [...COND_ORDER,...Object.keys(c).filter(k=>!COND_ORDER.includes(k))].filter(k=>c[k]).map(k=>[k,c[k]]).filter(([k,v])=>v).map(([k,v])=>k==='distractors'?(v==='有'?'有干扰物':'无干扰物'):k==='tablecloth'?v+'桌布':v).join(' · ')}
+// SimpleRTC 参数固定（11-11 用户定）：过渡 L = 每次执行步数（执行段从旧计划平滑交给新计划，到下一个交界正好全是新计划）、线性衰减，
+// d 按实测推理延迟自动算；勾上时不再叠输出端平滑（rtc_blend_steps 置 0），不勾时用 deploy_pi05.json 里的输出端平滑（3 步，只在 RTC 时起作用）
+function seamOverrides(){const n=Math.min(50,Math.max(1,Math.round(+$('#execN').value||10)));
+  return $('#srtc').checked?{simple_rtc:true,simple_rtc_window:n,simple_rtc_decay:'linear',rtc_blend_steps:0}:{}}
+function seamText(t){const o=t.overrides||{},dc=t.deploy_config||{};const b=o.rtc_blend_steps??dc.rtc_blend_steps??0;
+  const s=o.simple_rtc?`SimpleRTC L${o.simple_rtc_window||10}${(o.simple_rtc_decay||'linear')!=='linear'?' '+({quadratic:'平方',exp:'指数'})[o.simple_rtc_decay]:''}`:'';
+  return s&&b?s+'+平滑':s||(b?'平滑':'无')}
+$('#startBtn').onclick=async()=>{
+  const dry=$('#dry').checked;
+  try{$('#runMsg').textContent='创建实验…';
+    const t=await api('/api/trials',{method:'POST',body:{task:$('#task').value,ckpt:$('#ckpt').value,objects:objs,conditions:{...COND}}});
+    const spd=Math.min(100,Math.max(1,Math.round(+$('#speed').value||50)));
+    const exn=Math.min(50,Math.max(1,Math.round(+$('#execN').value||10)));$('#execN').value=exn;localStorageSet('execN',exn);
+    await api(`/api/trials/${t.id}/start`,{method:'POST',body:{dry_run:dry,max_runtime_s:+$('#maxT').value,overrides:{arm_speed_percent:spd,rtc:$('#rtc').checked||$('#srtc').checked,smooth:$('#smooth').checked,exec_steps:exn,...seamOverrides()}}});
+    lastTrial=t.id; $('#runMsg').textContent='运行中：'+t.id; showResult(t.id);
+  }catch(e){$('#runMsg').textContent=e.message}};
+$('#stopBtn').onclick=async()=>{try{const r=await api('/api/stop',{method:'POST',body:{}});$('#runMsg').textContent=r.trial?'已停止：'+r.trial:'已停止（没有在运行的实验）'}catch(e){alert(e.message)}};
+function showResult(tid){$('#resultCard').classList.remove('hidden');$('#resTid').textContent=tid.slice(9,15).replace(/(..)(..)(..)/,'$1:$2:$3');$('#resMsg').textContent=''}
+$$('[data-res]').forEach(b=>b.onclick=async()=>{if(!lastTrial)return;try{await api(`/api/trials/${lastTrial}/update`,{method:'POST',body:{result:b.dataset.res}});
+  $('#resMsg').textContent='已记录：'+b.textContent;loadHist()}catch(e){$('#resMsg').textContent=e.message}});
+
+// ---------- status polling
+async function poll(){
+  try{ST=await api('/api/status')}catch(e){ST=null}
+  const c=$('#cCam'),a=$('#cArm'),s=$('#cSrv'),r=$('#cRun');
+  if(!ST){c.textContent='后端连不上';c.className='chip bad';setTimeout(poll,2000);return}
+  const cams=Object.values(ST.cams||{}),cok=cams.length===3&&cams.every(x=>x.age<1);
+  c.textContent=cok?`相机 ${cams[1]?.w||''}×${cams[1]?.h||''}`:'相机异常';c.className='chip '+(cok?'ok':'bad');
+  const arms=ST.arms||{},aok=['left','right'].every(k=>arms[k]&&arms[k].age<1);
+  a.textContent=aok?'双臂在线':`机械臂：${['left','right'].filter(k=>!(arms[k]&&arms[k].age<1)).map(k=>k==='left'?'左':'右').join('、')}离线`;a.className='chip '+(aok?'ok':'bad');
+  const an=ST.arm_notes||[];$('#armNote').classList.toggle('hidden',!an.length);
+  $('#armNote').innerHTML=an.map(n=>`<div class="notice ${n.bad?'bad':'ok'}">${n.text}</div>`).join('');
+  const sv=ST.serve;
+  if(sv.ready){const h=sv.health;s.textContent=`模型 ${h.ckpt.split('/').pop()}`;s.className='chip ok';ckptHint();
+    if($('#srvMsg').textContent.startsWith('启动中'))$('#srvMsg').textContent='已就绪';}
+  else if(sv.running){s.textContent='模型加载中';s.className='chip warn'}
+  else{s.textContent=sv.error?'模型启动失败':'模型未加载';s.className='chip '+(sv.error?'bad':'')}
+  $('#srvLog').textContent=(sv.log_tail||[]).join('\n');
+  if(ST.trial){r.textContent=`运行中 ${ST.trial_elapsed|0}/${ST.trial_max|0}s`;r.className='chip warn';lastTrial=ST.trial;$('#startBtn').disabled=true}
+  else{r.textContent=ST.deploy_running?'部署节点在运行':'空闲';r.className='chip'+(ST.deploy_running?' warn':'');$('#startBtn').disabled=false}
+  $('#diskMsg').textContent=`实验目录剩余空间 ${ST.disk_free_gb.toFixed(0)} GB`;
+  if(!$('#t-sta').classList.contains('hidden')){let h='<tr><th></th><th>j1</th><th>j2</th><th>j3</th><th>j4</th><th>j5</th><th>j6</th><th>夹爪</th></tr>';
+    for(const k of ['left','right']){const x=arms[k];h+=`<tr><td>${k==='left'?'左':'右'}</td>${x?x.q.map((v,i)=>`<td>${fmt(v,i===6?4:3)}</td>`).join(''):'<td colspan=7>无数据</td>'}</tr>`;
+      if(x&&x.tcp)h+=`<tr><td class="mut">夹爪尖</td><td colspan=7 class="mut">x ${fmt(x.tcp.x)} y ${fmt(x.tcp.y)} z ${fmt(x.tcp.z)} m · 倾角 ${fmt(x.tcp.tilt_deg,0)}°</td></tr>`}
+    $('#armTbl').innerHTML=h}
+  if(!$('#t-cal').classList.contains('hidden'))drawCal();
+  if(!$('#t-exp').classList.contains('hidden'))drawTable($('#tableSvg'),$('#task').value,objs,{place:$('#lyPlace').checked,real:$('#lyReal').checked,hist:$('#lyHist').checked?histTrials:[]});drawLegend($('#tblLegend'),$('#task').value);
+  setTimeout(poll,1000);
+}
+
+// ---------- records
+const RES={success:['成功','var(--ok)'],fail:['失败','var(--bad)'],partial:['部分成功','var(--warn)']};
+// ---------- 记录与成功率统计
+// 只统计真机执行（非 dry run）且标了结果的实验；成功率 = 成功 / 已标结果（部分成功单列，不算成功）。
+// 点统计里的任意一行/格子 = 加一个筛选条件，统计和下面的记录列表一起按它过滤，可以层层往下看。
+let TRIALS=[], STF={}, ST_PANELS=[], ST_VB=null, OPEN_TID=null;
+// 记录详情：只在点了某一行（或分布图上的点）时展开在那一行下面，再点一次收起；切到记录页时默认收起
+const DET_EL=document.createElement('li');DET_EL.className='rdet';DET_EL.id='recDetail';
+function closeTrial(){OPEN_TID=null;DET_EL.remove();DET_EL.innerHTML='';$$('#recList li.trial.sel').forEach(l=>l.classList.remove('sel'))}
+const NOVAL='未记录';
+let CK_SHORT=false;   // 当前任务下只有一个训练实验时，模型只显示步数
+const ckptName=t=>{const p=(t.ckpt||'').split('/');return p.length>1?(CK_SHORT?p[p.length-1]:`${p[p.length-1]} · ${p[p.length-2]}`):(t.ckpt||NOVAL)};
+const DIMS=[
+  {k:'task',label:'任务',get:t=>t.task||NOVAL},
+  {k:'ckpt',label:'模型',get:ckptName},
+  {k:'tablecloth',label:'桌布',get:t=>(t.conditions||{}).tablecloth||NOVAL},
+  {k:'lighting',label:'光照',get:t=>(t.conditions||{}).lighting||NOVAL},
+  {k:'distractors',label:'干扰物',get:t=>(t.conditions||{}).distractors||NOVAL},
+  {k:'rtc',label:'RTC',opts:['开','关'],get:t=>(t.overrides||{}).rtc?'开':'关'},
+  {k:'smooth',label:'滤波',opts:['开','关'],get:t=>(t.overrides||{}).smooth?'开':'关'},
+  {k:'srtc',label:'SimpleRTC',opts:['开','关'],get:t=>(t.overrides||{}).simple_rtc?'开':'关'},
+  {k:'exec',label:'执行步数',get:t=>String(execSteps(t))},   // 没有 RTC 设置的旧记录算"关"
+  {k:'speed',label:'速度',get:t=>((t.overrides||{}).arm_speed_percent||(t.deploy_config||{}).arm_speed_percent||50)+'%'},
+  {k:'mode',label:'推理设置',get:modeText},   // 上面几项合成一个标签，直接比几种组合
+];
+// 推理设置：串行/RTC + 交界（SimpleRTC，或 RTC 时的输出端平滑）+ 滤波 + 执行步数
+function modeText(t){const o=t.overrides||{},dc=t.deploy_config||{};const b=o.rtc_blend_steps??dc.rtc_blend_steps??0;
+  return [o.rtc?'RTC':'串行',o.simple_rtc?'SimpleRTC':(o.rtc&&b?'平滑':''),o.smooth?'滤波':'',execSteps(t)+' 步'].filter(Boolean).join(' · ')}
+const dimOf=k=>DIMS.find(d=>d.k===k);
+function execSteps(t){return (t.overrides||{}).exec_steps||(t.deploy_config||{}).exec_steps||10}   // 加选项前的记录都是 10
+function dimValues(d,rows){const vs=[...new Set(rows.map(d.get))];const opt=d.opts||((CFG.conditions||{})[d.k]||{}).options||[];
+  const rank=v=>v===NOVAL?1e9:(opt.indexOf(v)+1||1e6);return vs.sort((a,b)=>rank(a)-rank(b)||(v=>v)(isFinite(a)&&isFinite(b)?a-b:String(b).localeCompare(String(a))))}   // 数字（如执行步数）按大小排
+function tally(rows){const c={n:rows.length,s:0,p:0,f:0};rows.forEach(t=>{c[t.result==='success'?'s':t.result==='partial'?'p':'f']++});return c}
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,c-h),Math.min(1,c+h)]}
+const pct=x=>Math.round(x*100)+'%';
+const sbar=c=>`<div class="sbar">${c.n?`<i class="s" style="width:${c.s/c.n*100}%"></i><i class="p" style="width:${c.p/c.n*100}%"></i><i class="f" style="width:${c.f/c.n*100}%"></i>`:''}</div>`;
+const durS=t=>{const e=Math.min(t.ended||1e18,t.result_time||1e18);return t.started&&e<1e17?e-t.started:null};
+const median=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function stFiltered(all){const task=$('#recTask').value,ck=$('#recCkpt').value;
+  return all.filter(t=>(!task||t.task===task)&&(!ck||ckptName(t)===ck)&&Object.entries(STF).every(([k,v])=>dimOf(k).get(t)===v))}
+async function loadTrials(){TRIALS=await api('/api/trials');renderRec()}
+function renderRec(){
+  const task=$('#recTask').value;
+  const exps=new Set(TRIALS.filter(t=>!task||t.task===task).map(t=>(t.ckpt||'').split('/').slice(0,-1).join('/')));
+  if(CK_SHORT!==(exps.size<=1)){CK_SHORT=exps.size<=1;$('#recCkpt').value=''}
+  const cks=[...new Set(TRIALS.filter(t=>!task||t.task===task).map(ckptName))].sort().reverse();
+  const curCk=$('#recCkpt').value;$('#recCkpt').innerHTML='<option value="">全部</option>'+cks.map(c=>`<option ${c===curCk?'selected':''}>${c}</option>`).join('');
+  // 桌布/光照/干扰物下拉：配置里的选项 + 记录里出现过的其他值（含"未记录"）
+  const base=TRIALS.filter(t=>!task||t.task===task);
+  $$('[data-stf]').forEach(s=>{const d=dimOf(s.dataset.stf),opts=d.opts||((CFG.conditions||{})[d.k]||{}).options||[],cur=STF[d.k]||'';
+    const vs=[...opts,...dimValues(d,base).filter(v=>!opts.includes(v))];if(cur&&!vs.includes(cur))vs.push(cur);
+    s.innerHTML='<option value="">全部</option>'+vs.map(v=>`<option ${v===cur?'selected':''}>${v}</option>`).join('');s.value=cur});
+  const rows=stFiltered(TRIALS);
+  const marked=rows.filter(t=>!t.dry_run&&RES[t.result]);
+  const unmarked=rows.filter(t=>!t.dry_run&&!RES[t.result]&&t.status!=='prepared').length;
+  $('#stFilt').innerHTML=(task||$('#recCkpt').value||Object.keys(STF).length)?'<span class="fchip" data-unf="*">清除筛选 ✕</span>':'';
+  $$('#stFilt [data-unf]').forEach(e=>e.onclick=()=>{STF={};$('#recTask').value='';$('#recCkpt').value='';renderRec()});
+  const c=tally(marked),[lo,hi]=wilson(c.s,c.n),dur=median(marked.filter(t=>t.result==='success').map(durS).filter(x=>x!=null));
+  let h=c.n?`<div class="st-big"><b style="color:var(--ok)">${pct(c.s/c.n)}</b><span>成功 ${c.s} / ${c.n}${c.p?`（另有部分成功 ${c.p}）`:''}</span></div>
+    <div class="mut" style="font-size:13px">95% 置信区间 ${pct(lo)}–${pct(hi)}${dur!=null?` · 成功用时中位 ${dur.toFixed(0)} s`:''}${unmarked?` · ${unmarked} 次未标结果（不计）`:''}</div>
+    <div style="margin-top:6px">${sbar(c)}</div>
+    <div class="st-strip" title="按时间先后，每格一次">${[...marked].sort((a,b)=>a.created-b.created).map(t=>`<i style="background:${RES[t.result][1]}" title="${tsStr(t.created)}"></i>`).join('')}</div>`
+    :`<div class="mut">筛选范围内还没有标了结果的真机实验${unmarked?`（${unmarked} 次未标结果）`:''}。</div>`;
+  // 位置分布（11-11 改）：选了任务时，每个物体一张小桌面并排（同一坐标、放大到物体所在区域），成功 = 绿点、失败 = 红叉；
+  // 悬停某个点时，其他小桌面里同一次实验的物体一起高亮、其余变淡；点一下展开那次实验
+  ST_PANELS=[];ST_VB=null;
+  if(c.n){
+    const taskRows=marked.filter(t=>t.task===task),posRows=taskRows.filter(t=>!t.camera_moved),order=placeObjs(task).map(o=>o.label);
+    const names=task?[...new Set(posRows.flatMap(t=>ofTask(t.task,t.objects).filter(o=>o.x!=null).map(o=>o.name)))]
+      .sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99)):[];
+    ST_PANELS=names.map(n=>({name:n,pts:posRows.flatMap(t=>ofTask(t.task,t.objects).filter(o=>o.name===n&&o.x!=null).map(o=>({x:o.x,y:o.y,res:t.result,tid:t.id,
+      title:`${tsStr(t.created)} · ${(t.ckpt||'').split('/').pop()} · ${RES[t.result][0]}`})))}));
+    if(ST_PANELS.length){   // 所有小桌面用同一个视野：任务各物体的可摆放范围 + 所有点，外扩 4 cm
+      const xs=[],ys=[];for(const o of placeObjs(task))for(const poly of o.region)for(const [x,y] of poly){xs.push(x);ys.push(y)}
+      for(const p of ST_PANELS)for(const q of p.pts){xs.push(q.x);ys.push(q.y)}
+      const m=0.04,x0=Math.min(...xs)-m,x1=Math.max(...xs)+m,y0=Math.min(...ys)-m,y1=Math.max(...ys)+m;
+      ST_VB={vb:`${sx(y1).toFixed(1)} ${sy(x1).toFixed(1)} ${((y1-y0)*125).toFixed(1)} ${((x1-x0)*125).toFixed(1)}`,k:Math.min(1.2,Math.max(.6,(y1-y0)*125/150*1.4))}}
+    const noPos=taskRows.length-new Set(ST_PANELS.flatMap(p=>p.pts.map(q=>q.tid))).size;
+    h+=`<div class="st-dim"><div>位置分布</div>${!task?'<div class="mut">选一个任务后显示每个物体的位置分布。</div>':ST_PANELS.length?`<div class="st-panels" id="stPanels">${ST_PANELS.map((p,i)=>{const pc=tally(p.pts.map(q=>({result:q.res})));
+        return `<div><div class="st-pl"><b style="color:${objColor(task,p.name)}">${p.name}</b> · 成功 ${pc.s}/${pc.n}</div><svg class="table" id="stSvg${i}"></svg></div>`}).join('')}</div>
+      <div class="legend"><span><b style="color:var(--ok)">●</b> 成功</span><span><b style="color:var(--bad)">✕</b> 失败</span><span><b style="color:var(--warn)">○</b> 部分成功</span>
+        <span class="mut">色块：可摆放范围 · 悬停看同一次实验的其他物体，点一下展开那次实验${noPos?` · ${noPos} 次没有桌面位置`:''}</span></div>`
+      :'<div class="mut">筛选范围内的实验都没有记录桌面位置。</div>'}</div>`}
+  // 各维度分组
+  if(c.n){
+    for(const d of DIMS){if(STF[d.k]||(d.k==='task'&&task)||(d.k==='ckpt'&&$('#recCkpt').value))continue;
+      const vs=dimValues(d,marked);if(vs.length<2)continue;
+      h+=`<div class="st-dim"><div>按${d.label}</div>${vs.map(v=>{const g=tally(marked.filter(t=>d.get(t)===v));
+        return `<div class="st-row" data-fk="${d.k}" data-fv="${String(v).replace(/"/g,'&quot;')}"><span class="lab${v===NOVAL?' mut':''}">${v}</span>${sbar(g)}<span class="n">${g.s}/${g.n} · ${pct(g.s/g.n)}</span></div>`}).join('')}</div>`}
+    // 交叉表
+    const avail=DIMS.filter(d=>!STF[d.k]&&dimValues(d,marked).length>1);
+    if(avail.length>=2){
+      const has=x=>avail.find(d=>d.k===x);
+      let r=localStorageGet('xr'),k=localStorageGet('xc');if(!has(r))r=has('tablecloth')?'tablecloth':avail[0].k;if(!has(k)&&has('lighting')&&r!=='lighting')k='lighting';if(!avail.find(d=>d.k===k)||k===r)k=avail.find(d=>d.k!==r).k;
+      const R=dimOf(r),C=dimOf(k),rv=dimValues(R,marked),cv=dimValues(C,marked);
+      const sel=(id,cur)=>`<select id="${id}" style="width:auto;padding:4px 6px;font-size:14px">${avail.map(d=>`<option value="${d.k}" ${d.k===cur?'selected':''}>${d.label}</option>`).join('')}</select>`;
+      h+=`<div class="st-dim"><div>交叉对比：${sel('xR',r)} × ${sel('xC',k)}</div><table class="st-x"><tr><th></th>${cv.map(v=>`<th>${v}</th>`).join('')}<th>合计</th></tr>${rv.map(a=>{const ra=marked.filter(t=>R.get(t)===a);
+        const cell=(g,fk)=>g.n?`<td data-xc='${JSON.stringify(fk).replace(/'/g,"&#39;")}' style="background:color-mix(in srgb,var(--ok) ${Math.round(g.s/g.n*45)}%,transparent)">${pct(g.s/g.n)}<br><span class="mut">${g.s}/${g.n}</span></td>`:'<td class="mut">—</td>';
+        return `<tr><th>${a}</th>${cv.map(b=>cell(tally(ra.filter(t=>C.get(t)===b)),{[r]:a,[k]:b})).join('')}${cell(tally(ra),{[r]:a})}</tr>`}).join('')}
+        <tr><th>合计</th>${cv.map(b=>{const g=tally(marked.filter(t=>C.get(t)===b));return g.n?`<td data-xc='${JSON.stringify({[k]:b}).replace(/'/g,"&#39;")}'>${pct(g.s/g.n)}<br><span class="mut">${g.s}/${g.n}</span></td>`:'<td>—</td>'}).join('')}<td>${pct(c.s/c.n)}<br><span class="mut">${c.s}/${c.n}</span></td></tr></table>
+        <div class="mut" style="font-size:12px">格子越绿成功率越高；点格子只看这些实验。</div></div>`}
+  }
+  $('#stBox').innerHTML=h;
+  ST_PANELS.forEach((p,i)=>{const sv=$('#stSvg'+i);sv.setAttribute('viewBox',ST_VB.vb);
+    drawTable(sv,task,[],{place:true,only:p.name,pts:p.pts,ms:ST_VB.k});
+    sv.onclick=ev=>{const g=ev.target.closest('[data-tid]');if(g)showTrial(g.dataset.tid,true)}});
+  const stHL=tid=>{const box=$('#stPanels');if(!box)return;box.classList.toggle('st-hl',!!tid);$$('#stPanels .st-pts').forEach(e=>e.classList.toggle('hl',e.dataset.tid===tid))};
+  $$('#stPanels .st-pts').forEach(g=>{g.onmouseenter=()=>stHL(g.dataset.tid);g.onmouseleave=()=>stHL(null)});
+  $$('#stBox [data-fk]').forEach(e=>e.onclick=()=>{const k=e.dataset.fk,v=e.dataset.fv;if(k==='task'){$('#recTask').value=v}else if(k==='ckpt'){$('#recCkpt').innerHTML+=`<option>${v}</option>`;$('#recCkpt').value=v}else STF[k]=v;renderRec()});
+  $$('#stBox [data-xc]').forEach(e=>e.onclick=()=>{Object.assign(STF,JSON.parse(e.dataset.xc));renderRec()});
+  if($('#xR')){$('#xR').onchange=()=>{localStorageSet('xr',$('#xR').value);renderRec()};$('#xC').onchange=()=>{localStorageSet('xc',$('#xC').value);renderRec()}}
+  // 记录列表（同样按上面的筛选）
+  $('#recCount').textContent=`${rows.length} 条`;
+  $('#recList').innerHTML=[...rows].sort((a,b)=>b.created-a.created).map(t=>{const r=RES[t.result];const step=(t.ckpt||'').split('/').pop();
+    const spd=(t.overrides||{}).arm_speed_percent;const rtc=(t.overrides||{}).rtc;
+    return `<li class="trial${t.id===OPEN_TID?' sel':''}" data-tid="${t.id}"><button class="tdel">删除</button><div class="tcontent"><span><b>${tsStr(t.created)}</b> ${t.task} · ${step}${t.dry_run?' · <span class="mut">dry run</span>':''}${spd?` · <span class="mut">${spd}%</span>`:''}${rtc?' · <span class="mut">RTC</span>':''}${(t.overrides||{}).smooth?' · <span class="mut">滤波</span>':''}${(t.overrides||{}).simple_rtc?` · <span class="mut">${seamText(t)}</span>`:''}${execSteps(t)!==10?` · <span class="mut">每次 ${execSteps(t)} 步</span>`:''}${condText(t.conditions)?`<br><span class="mut">${condText(t.conditions)}</span>`:''}</span>
+    ${r?`<span class="badge" style="color:${r[1]}">${r[0]}</span>`:`<span class="badge mut">${t.status==='running'?'运行中':'未标结果'}</span>`}</div></li>`}).join('')||'<li class="mut">还没有记录</li>';
+  $$('#recList .trial').forEach(swipeRow);
+  // 展开着的详情接回到它那一行下面；那条被筛掉了就收起
+  if(OPEN_TID){const li=$(`#recList li.trial[data-tid="${OPEN_TID}"]`);if(li)li.after(DET_EL);else closeTrial()}
+}
+$('#recTask').onchange=()=>{delete STF.ckpt;$('#recCkpt').value='';renderRec()};
+$('#recCkpt').onchange=renderRec;
+$$('[data-stf]').forEach(s=>s.onchange=()=>{if(s.value)STF[s.dataset.stf]=s.value;else delete STF[s.dataset.stf];renderRec()});
+// 左滑露出删除；滑开时点内容收回；不滑轻点打开详情
+let openRow=null;
+function swipeRow(li){const c=li.querySelector('.tcontent'),W=84;let x0=0,y0=0,dx=0,drag=false,open=false;
+  const set=(v,anim)=>{c.style.transition=anim?'':'none';c.style.transform=`translateX(${v}px)`};
+  const close=()=>{open=false;set(0,true);if(openRow===li)openRow=null};
+  li._close=close;
+  c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;drag=false;
+    if(openRow&&openRow!==li)openRow._close()},{passive:true});
+  c.addEventListener('touchmove',e=>{const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
+    if(!drag&&Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my))drag=true;
+    if(drag){dx=mx;set(Math.max(-W,Math.min(0,(open?-W:0)+dx)),false)}},{passive:true});
+  c.addEventListener('touchend',()=>{if(!drag)return;const pos=(open?-W:0)+dx;
+    if(pos<-W/2){open=true;openRow=li;set(-W,true)}else close();c._justSwiped=true;setTimeout(()=>c._justSwiped=false,350)});
+  c.onclick=()=>{if(c._justSwiped)return;if(open){close();return}if(OPEN_TID===li.dataset.tid)closeTrial();else showTrial(li.dataset.tid)};
+  li.querySelector('.tdel').onclick=async()=>{try{await api(`/api/trials/${li.dataset.tid}/delete`,{method:'POST',body:{}});
+    if(OPEN_TID===li.dataset.tid)closeTrial();
+    li.style.transition='opacity .2s';li.style.opacity='0';setTimeout(()=>{loadTrials();loadHist()},200)}catch(e){li.querySelector('.tcontent span').insertAdjacentHTML('beforeend',`<br><span class="err">${e.message}</span>`);li._close()}};
+}
+async function showTrial(tid,scroll){
+  const t=await api('/api/trials/'+tid),tob=ofTask(t.task,t.objects);const li=$(`#recList li.trial[data-tid="${tid}"]`);if(!li)return;
+  OPEN_TID=tid;$$('#recList li.trial').forEach(l=>l.classList.toggle('sel',l===li));const box=DET_EL;li.after(box);
+  const vids=t.video==='ready'?['left','middle','right'].map(c=>`<video playsinline muted preload="metadata" src="/exp/${t.id}/${c}.mp4"></video>`).join(''):'';
+  box.innerHTML=`<h2>${t.id}</h2>
+   <div class="mut">checkpoint：${t.ckpt||'—'}<br>${t.dry_run?'dry run（机械臂没动）':'真机执行'} · 速度 ${(t.overrides||{}).arm_speed_percent||(t.deploy_config||{}).arm_speed_percent||'—'}% · RTC ${(t.overrides||{}).rtc?'开':'关'} · 滤波 ${(t.overrides||{}).smooth?'开':'关'} · 段交界 ${seamText(t)} · 每次执行 ${execSteps(t)} 步 · 最长 ${t.max_runtime_s||'—'} s · ${t.frames||0} 帧 · 视频：${({ready:'可回放',transcoding:'转码中',failed:'转码失败'})[t.video]||'无'}${t.stop_reason?`<br><b style="color:var(--bad,#dc2626)">自动停止：${t.stop_reason}</b>`:''}${t.camera_moved?'<br>这次中间相机的位置和标定时不一样，物体只记了画面位置，虚拟桌面上不显示。':''}${!tob.length&&t.video==='ready'?'<br>没记本任务物体的位置。':''}${(t.objects||[]).length>tob.length?`<br>桌上另有 ${(t.objects||[]).length-tob.length} 件其他任务的物品（当干扰物，不画）。`:''}</div>
+   ${vids?`<div class="vids">${vids}</div><div class="row" style="align-items:center"><button class="b p" id="vPlay">播放</button><input type="range" id="vSeek" min="0" max="1000" value="0" style="flex:4"></div>`:''}
+   <svg class="table" id="recSvg" viewBox="0 0 150 104"></svg>
+   <label>实验条件</label>${condRows(t.conditions||{},'data-c2')}${Object.entries(t.conditions||{}).filter(([k])=>!(CFG.conditions||{})[k]).map(([k,v])=>`<div class="mut">${k}：${v}</div>`).join('')}
+   <table class="kv">
+   ${tob.map(o=>`<tr><td>${o.name}</td><td>${o.x!=null?`x ${fmt(o.x,2)} y ${fmt(o.y,2)} m`:`像素 ${o.u|0},${o.v|0}`}</td></tr>`).join('')}
+   <tr><td>备注</td><td>${t.notes||''}</td></tr></table>
+   <label>结果</label><div>${Object.entries(RES).map(([k,[n]])=>`<button class="b${t.result===k?' p':''}" data-r2="${k}">${n}</button>`).join('')}</div>
+   <div style="margin-top:14px"><button class="b r" id="r2del">删除这条记录</button> <span class="mut" id="r2delMsg"></span></div>
+   `;
+  drawTable($('#recSvg'),t.task,tob.map(o=>t.camera_moved?{...o,x:null,y:null}:o),{place:true,real:true,hist:[]});
+  $('#r2del').onclick=async()=>{try{await api(`/api/trials/${t.id}/delete`,{method:'POST',body:{}});closeTrial();loadTrials();loadHist()}
+    catch(e){$('#r2delMsg').textContent=e.message}};
+  $$('#recDetail [data-c2]').forEach(b=>b.onclick=async()=>{const c={...(t.conditions||{})},k=b.dataset.c2,v=b.dataset.cv;if(c[k]===v)delete c[k];else c[k]=v;
+    await api(`/api/trials/${t.id}/update`,{method:'POST',body:{conditions:c}});showTrial(t.id);loadTrials()});
+  $$('[data-r2]').forEach(b=>b.onclick=async()=>{await api(`/api/trials/${t.id}/update`,{method:'POST',body:{result:b.dataset.r2}});showTrial(t.id);loadTrials()});
+  const vs=[...box.querySelectorAll('video')];
+  if(vs.length){const m=vs[1]||vs[0];
+    $('#vPlay').onclick=()=>{if(m.paused){vs.forEach(v=>{v.currentTime=m.currentTime;v.play()});$('#vPlay').textContent='暂停'}else{vs.forEach(v=>v.pause());$('#vPlay').textContent='播放'}};
+    m.ontimeupdate=()=>{if(m.duration)$('#vSeek').value=m.currentTime/m.duration*1000;vs.forEach(v=>{if(v!==m&&Math.abs(v.currentTime-m.currentTime)>0.25)v.currentTime=m.currentTime})};
+    $('#vSeek').oninput=e=>{if(m.duration)vs.forEach(v=>v.currentTime=e.target.value/1000*m.duration)};
+    m.onended=()=>$('#vPlay').textContent='播放'}
+  if(scroll)li.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ---------- calibration：移到点 → 停稳后自动拍背景 → 放瓶盖 → 自动识别（与背景对比）→ 确认
+let calArm='left', calState='idle', calDet=null, calStable=0, calManualMode=false, lastTcp=null, stillSince=0, FW=640, FH=480;
+function setCalArm(arm,id){calArm=arm;$('#calArm').value=arm;$$('[data-warm]').forEach(d=>d.classList.toggle('on',d.dataset.warm===arm));
+  const n=arm==='left'?'左臂':'右臂';$('#calCur').textContent=id&&!id.startsWith('Z')?`当前：${n} · 标定点 ${id}`:`当前：${n}`}
+$('#calArm').onchange=()=>setCalArm($('#calArm').value);
+function step(t,c){const e=$('#calStep');e.className='notice '+(c||'');e.innerHTML=t}
+function startWait(arm,id){setCalArm(arm,id);calState='moving';calDet=null;calStable=0;lastTcp=null;stillSince=0;$('#calOk').disabled=true;drawDet();
+  step(`${arm==='left'?'左臂':'右臂'}正在移动到 ${id}…停稳后会自动拍背景（先别放瓶盖）`)}
+let calTarget=null;
+function drawCal(){drawTable($('#calSvg'),$('#task').value,calTarget?[{name:'目标',x:calTarget.x,y:calTarget.y}]:[],{ws:true,tcp:true,hist:[]})}
+$('#calSvg').onclick=async ev=>{const svg=$('#calSvg');const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());const y=YMAX-p.x/125, x=XMAX-p.y/125; const arm=$('#calArm').value;
+  try{await api('/api/calib/goto_xy',{method:'POST',body:{arm,x,y}});calTarget={x,y};drawCal();startWait(arm,`(${x.toFixed(2)}, ${y.toFixed(2)})`)}
+  catch(e){step('没有执行：'+e.message,'bad')}};
+function renderPoses(){const ps=(CFG.calib_poses||{}).poses||[];
+  $('#calPoses').innerHTML='<div class="ctl" style="flex-wrap:wrap">'+ps.map(p=>`<button class="b" data-goto="${p.id}" style="flex:1 0 22%">${p.id}</button>`).join('')+'</div>';
+  $$('[data-goto]').forEach(b=>b.onclick=async()=>{const id=b.dataset.goto;
+    try{const r=await api('/api/calib/goto',{method:'POST',body:{id}});
+      if(id.startsWith('Z')){calState='idle';watchHome([id==='ZL'?'left':'right'],t=>step(t,t.includes('已')?'ok':''))} else startWait(r.arm,id)}
+    catch(e){step('没有执行：'+e.message,'bad')}})}
+// 回零进度：关节都回到零位附近（<0.02 rad）并保持 1 s 就提示完成；30 s 还没到就提示没到位
+function watchHome(arms,show){const name=arms.length>1?'两臂':(arms[0]==='left'?'左臂':'右臂');const t0=Date.now();let okSince=0;
+  show(`${name}回零中…`);
+  const iv=setInterval(()=>{const a=(ST&&ST.arms)||{};
+    const done=arms.every(k=>a[k]&&a[k].age<1&&a[k].q.slice(0,6).every(v=>Math.abs(v)<0.02));
+    if(done){if(!okSince)okSince=Date.now();if(Date.now()-okSince>1000){clearInterval(iv);show(`${name}已回零`)}}else okSince=0;
+    if(Date.now()-t0>30000){clearInterval(iv);const off=arms.filter(k=>!(a[k]&&a[k].age<1));
+      show(off.length?`${name}没回零：${off.map(k=>k==='left'?'左臂':'右臂').join('、')}离线`:`${name} 30 秒内没回到零位，看一下机械臂`)}},300)}
+// 停稳检测（来自 poll 的夹爪尖位置）与自动拍背景
+async function calTick(){
+  if(CUR_TAB!=='cal')return;
+  if(calState==='moving'&&ST&&ST.arms&&ST.arms[calArm]&&ST.arms[calArm].tcp){const t=ST.arms[calArm].tcp,now=Date.now();
+    if(lastTcp&&Math.hypot(t.x-lastTcp.x,t.y-lastTcp.y,t.z-lastTcp.z)<0.0008){if(!stillSince)stillSince=now}else stillSince=0;
+    lastTcp=t;
+    if(stillSince&&now-stillSince>1500){try{const r=await api('/api/calib/bg',{method:'POST',body:{}});FW=r.w;FH=r.h;calState='waiting';
+      step(`已停稳，背景拍好了。现在把瓶盖放到<b>夹爪尖正下方</b>，然后把手拿开。`,'ok')}catch(e){step(e.message,'bad')}}}
+  if((calState==='waiting'||calState==='detected')&&!calManualMode){try{const d=await api('/api/calib/detect');
+    if(d.found){const same=calDet&&Math.hypot(d.u-calDet.u,d.v-calDet.v)<6;calStable=same?calStable+1:1;calDet=d;calState='detected';
+      if(calStable>=3){$('#calOk').disabled=false;step(`识别到标记（${d.u|0}, ${d.v|0}）。位置对就点"确认这个点"；不对就"手动点"。`,'ok')}
+      else step('识别到标记，等它稳定…')}
+    else{calDet=null;calStable=0;$('#calOk').disabled=true;if(calState==='detected')calState='waiting';step(d.reason+'。把瓶盖放到夹爪尖正下方、手拿开。')}
+    drawDet()}catch(e){}}
+}
+setInterval(calTick,400);
+function pctOf(u,v){return [u/FW*100,v/FH*100]}
+function drawDet(){$$('#calWrap .mk').forEach(e=>e.remove());const w=$('#calWrap');
+  calPairsS.forEach((p,i)=>{const [x,y]=pctOf(p.u,p.v);const d=document.createElement('div');d.className='mk';d.style.left=x+'%';d.style.top=y+'%';d.textContent=i+1;w.appendChild(d)});
+  if(calDet){const [x,y]=pctOf(calDet.u,calDet.v);const d=document.createElement('div');d.className='mk det';d.style.left=x+'%';d.style.top=y+'%';w.appendChild(d)}}
+$('#calBg').onclick=async()=>{try{const r=await api('/api/calib/bg',{method:'POST',body:{}});FW=r.w;FH=r.h;calState='waiting';calDet=null;calStable=0;$('#calOk').disabled=true;drawDet();
+  step('背景已重拍（画面里不能有瓶盖和手）。现在放瓶盖。','ok')}catch(e){step(e.message,'bad')}};
+$('#calManual').onclick=()=>{calManualMode=!calManualMode;$('#calManual').classList.toggle('p',calManualMode);
+  step(calManualMode?'手动模式：在上面的中间画面上点瓶盖中心，再点"确认这个点"。':'已回到自动识别。')};
+$('#calLive').onclick=ev=>{if(!calManualMode)return;const im=$('#calLive');const r=im.getBoundingClientRect();
+  calDet={u:(ev.clientX-r.left)/r.width*FW,v:(ev.clientY-r.top)/r.height*FH,manual:true};calStable=9;$('#calOk').disabled=false;drawDet();
+  step(`手动选点（${calDet.u|0}, ${calDet.v|0}）。点"确认这个点"。`,'ok')};
+let calPairsS=[];
+async function loadPairs(){try{calPairsS=await api('/api/calib/pairs')}catch(e){calPairsS=[]}renderPairs()}
+function renderPairs(){$('#calCount').textContent=`已记录 ${calPairsS.length} 个点（至少 4 个，建议 6–8 个）`;
+  $('#calList').innerHTML=calPairsS.map((p,i)=>`<li><span>${i+1}. ${p.arm==='left'?'左':'右'}臂 x ${fmt(p.x,3)} y ${fmt(p.y,3)} ↔ 像素 (${p.u|0}, ${p.v|0})${p.auto?'':' · 手动'}</span><button class="b" data-cd="${i}">删除</button></li>`).join('');
+  $$('[data-cd]').forEach(b=>b.onclick=async()=>{calPairsS=await api('/api/calib/pairs',{method:'POST',body:{delete:+b.dataset.cd}});renderPairs()});drawDet()}
+$('#calOk').onclick=async()=>{if(!calDet)return;try{calPairsS=await api('/api/calib/pairs',{method:'POST',body:{arm:calArm,u:calDet.u,v:calDet.v,auto:!calDet.manual}});
+  calDet=null;calState='idle';calManualMode=false;$('#calManual').classList.remove('p');$('#calOk').disabled=true;renderPairs();
+  step(`第 ${calPairsS.length} 个点已记录。把瓶盖拿走，再选下一个标定点。`,'ok')}catch(e){step(e.message,'bad')}};
+$('#calClear').onclick=async()=>{calPairsS=await api('/api/calib/pairs',{method:'POST',body:{clear:true}});renderPairs();step('已清空。')};
+$('#calSolve').onclick=async()=>{try{const r=await api('/api/calib',{method:'POST',body:{pairs:calPairsS,image_w:FW,image_h:FH}});
+  $('#calMsg').textContent=`已保存：平均误差 ${(r.err_mean_m*100).toFixed(1)} cm，最大 ${(r.err_max_m*100).toFixed(1)} cm`;CFG.calibration=r;calWarn()}catch(e){$('#calMsg').textContent=e.message}};
+// ---------- 相机视角对齐：实时中间画面 + 官方参考画面 / 手臂位置标记。折叠、切走标签页、锁屏时不拉画面、不轮询
+let AL=null, alMode=localStorageGet('almode')||'none', alBusy=false;
+function alOpen(){return CUR_TAB==='cal'&&!document.hidden&&$('#alignBox').open}
+let alHold=0;   // 刚报的错多显示 5 s，不被移动进度盖掉
+function alMsg(t,c){const e=$('#alMsg');e.className='notice '+(c||'')+(t?'':' hidden');e.textContent=t;if(c==='bad'&&t.startsWith('没有执行'))alHold=Date.now()+5000}
+const alRef=()=>AL&&AL.refs.find(r=>r.id===$('#alSel').value);
+$('#alignBox').addEventListener('toggle',async()=>{if(!$('#alignBox').open){$('#alSvg').innerHTML='';return}
+  live($('#alLive'),'middle','cal',640,70,()=>$('#alignBox').open);
+  if(!AL)try{AL=await api('/api/align');alInit()}catch(e){alMsg('读不到参考姿态：'+e.message,'bad')}});
+function alInit(){
+  $('#alSel').innerHTML=AL.refs.map(r=>`<option value="${r.id}">${r.id} · ${r.task} #${r.episode} 第 ${r.frame} 帧</option>`).join('');
+  const s=localStorageGet('alref');if(AL.refs.some(r=>r.id===s))$('#alSel').value=s;
+  {const v=+localStorageGet('alop');if(v>=10&&v<=90)$('#alOp').value=v}
+  const c=(AL.camera||{}).summary||{};
+  $('#alHelp').innerHTML=`<ol style="padding-left:18px;margin:6px 0">
+    <li>先清空桌面，点"移到参考姿态"：两臂以 10% 速度沿官方示范的原路径（约 12 个路点）走到那一帧的姿态。顶部红色"停止"随时可以停：不再发新的路点，但已经发出去的那一个路点手臂会走完（相邻路点之间最大单关节差约 0.19 rad，从零位到第 1 个路点最大约 0.55 rad），然后停住。</li>
+    <li>看<b>手臂位置标记</b>：线是手臂中心线，小圈是法兰，大圈是夹爪抓取中心（法兰前 14.3 cm，两指之间）。调相机，直到真实手臂落在线上、夹爪落在大圈里。</li>
+    <li>偏差方向：<b>实物偏哪边，镜头就往哪边转或挪</b>（实物在圈右边 → 镜头往右；实物在圈下方 → 镜头往下压）。实物整体比标记大 → 相机太近，往上提；整体比标记小 → 往下放。</li>
+    <li>再叠加官方画面核对底座、桌边和两只夹爪的轮廓。两个参考姿态都对上才算对准。</li>
+    <li>可以直接换参考姿态：手臂在另一个参考姿态的路径上时，程序会先沿那条路径原路退回起点，再走新的路径；在同一条路径中途时从最近的路点接着走。用完点"原路返回并回零"。</li></ol>
+    官方相机：镜头离桌面约 ${Math.round((c.height_above_table_m||0)*100)} cm；在两臂底座连线上方，往前约 ${Math.round((c.forward_of_base_m||0)*100)} cm、往左臂一侧约 ${Math.round((c.toward_left_m||0)*100)} cm；从竖直朝下往前抬约 ${Math.round(c.tilt_from_down_deg||0)}°。`;
+  alShow()}
+function alShow(){const r=alRef(),im=$('#alRef');
+  $$('#alMode [data-am]').forEach(b=>b.classList.toggle('p',b.dataset.am===alMode));
+  im.classList.toggle('hidden',alMode==='none'||!r);im.classList.toggle('blink',alMode==='blink');im.classList.toggle('diff',alMode==='diff');
+  if(r){const src=alMode==='edge'?r.edge:r.image;if(im.getAttribute('src')!==src)im.src=src}
+  im.style.opacity=alMode==='blend'?$('#alOp').value/100:'';$('#alOp').disabled=alMode!=='blend'}
+$$('#alMode [data-am]').forEach(b=>b.onclick=()=>{alMode=b.dataset.am;localStorageSet('almode',alMode);alShow()});
+$('#alOp').oninput=()=>{localStorageSet('alop',$('#alOp').value);alShow()};
+$('#alSel').onchange=()=>{localStorageSet('alref',$('#alSel').value);alShow()};
+$('#alMk').onchange=()=>{if(!$('#alMk').checked)$('#alSvg').innerHTML=''};
+$('#alGo').onclick=async()=>{try{const r=await api('/api/align/goto',{method:'POST',body:{id:$('#alSel').value}});alHold=0;alMsg(`开始移到参考姿态 ${r.id}：${r.how}（${r.n} 个路点，速度 10%）`)}
+  catch(e){alMsg('没有执行：'+e.message,'bad')}};
+$('#alBack').onclick=async()=>{try{const r=await api('/api/align/goto',{method:'POST',body:{id:$('#alSel').value,back:true}});alHold=0;alMsg(`开始沿参考姿态 ${r.id} 的路径从第 ${r.start_index+1} 个路点原路返回，再回零`)}
+  catch(e){alMsg('没有执行：'+e.message,'bad')}};
+function alDraw(m){let h='';const off=[];
+  for(const a of ['left','right']){const k=m.arms[a];if(!k){off.push(a==='left'?'左臂':'右臂');continue}
+    const c=a==='left'?'var(--L)':'var(--R)',pl=[...k.line,k.tip].map(p=>p.join(',')).join(' '),[fx,fy]=k.flange,[tx,ty]=k.tip;
+    h+=`<polyline points="${pl}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linejoin="round"/><polyline points="${pl}" fill="none" style="stroke:${c}" stroke-width="3.5" stroke-linejoin="round"/>`+
+      `<circle cx="${fx}" cy="${fy}" r="6" fill="none" stroke="#fff" stroke-width="5"/><circle cx="${fx}" cy="${fy}" r="6" fill="none" style="stroke:${c}" stroke-width="2.5"/>`+
+      `<circle cx="${tx}" cy="${ty}" r="16" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${tx}" cy="${ty}" r="16" fill="none" style="stroke:${c}" stroke-width="3"/><circle cx="${tx}" cy="${ty}" r="2.5" style="fill:${c}"/>`}
+  $('#alSvg').innerHTML=$('#alMk').checked?h:'';
+  const im=$('#alLive'),bad43=im.naturalWidth&&Math.abs(im.naturalHeight/im.naturalWidth-0.75)>0.01;   // 官方画面和相机模型都是 640×480
+  $('#alArm').textContent=[off.length&&$('#alMk').checked?`${off.join('、')}没有读数，不画标记`:'',
+    bad43?`中间相机现在是 ${im.naturalWidth}×${im.naturalHeight}，不是 4:3（640×480），叠加和标记位置都不准，先把相机改成 640×480`:''].filter(Boolean).join('；')}
+function alProg(p){if(!p||Date.now()/1000-p.t>600||Date.now()<alHold)return;
+  const txt=p.state==='moving'?`${p.name}：第 ${p.i}/${p.n} 个路点…`:`${p.name}：${p.msg}`;
+  alMsg(txt,p.state==='done'?'ok':p.state==='moving'?'':'bad')}
+async function alTick(){if(!alOpen()||alBusy)return;alBusy=true;
+  try{const m=await api('/api/align/markers');if(alOpen()){alDraw(m);alProg(m.path)}}catch(e){}finally{alBusy=false}}
+setInterval(alTick,500);
+for(const id of ['speed','maxT']){const v=localStorageGet(id);if(v)$('#'+id).value=v;$('#'+id).onchange=()=>localStorageSet(id,$('#'+id).value)}
+{const v=localStorageGet('rtc');if(v)$('#rtc').checked=v==='1';$('#rtc').onchange=()=>localStorageSet('rtc',$('#rtc').checked?'1':'0')}
+{const v=localStorageGet('smooth');if(v)$('#smooth').checked=v==='1';$('#smooth').onchange=()=>localStorageSet('smooth',$('#smooth').checked?'1':'0')}
+{const v=localStorageGet('srtc');if(v)$('#srtc').checked=v==='1';$('#srtc').onchange=()=>localStorageSet('srtc',$('#srtc').checked?'1':'0')}
+loadCfg().catch(e=>reportErr('loadCfg: '+e.message,e.stack)).then(()=>{
+  for(const f of [()=>$$('#t-exp img[data-xcam]').forEach(im=>live(im,im.dataset.xcam,'exp',320,55))]){try{f()}catch(e){reportErr('init: '+e.message,e.stack)}}
+  poll()});
+</script>
+</body>
+</html>

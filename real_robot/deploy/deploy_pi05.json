@@ -1,0 +1,19 @@
+{
+  "_comment": "dry_run=true 时只打印动作不下发；确认无误后再改成 false。exec_steps 与官方评测 pi0_step 一致，control_frequency 与训练数据一致（10 Hz）。 gripper_close_below_m：模型给的夹爪目标小于这个值（米）就改发 0（全合）；默认 0 = 关闭，未验证。 rtc_blend_steps：RTC 段交界平滑，新一段前 K 步与上一段同一时刻的计划加权混合（只在 RTC 下生效，0=关）；11-10 用户要求，取 3。 gripper_effort：夹爪力（N·m，机械臂节点限制在 0.5–3、乘 1000 发给 SDK）；11-10 用户要求从 0.5 改成 1.0，与 AgileX SDK 示例和 piper_ros 的默认 1000 一致。",
+  "server_url": "http://127.0.0.1:2100/openpi",
+  "left_arm_state_topic": "/joint_states_left",
+  "right_arm_state_topic": "/joint_states_right",
+  "left_arm_control_topic": "/joint_ctrl_cmd_left",
+  "right_arm_control_topic": "/joint_ctrl_cmd_right",
+  "left_rgb_topic": "/dualpiper/left_camera/color/image_raw",
+  "middle_rgb_topic": "/dualpiper/middle_camera/color/image_raw",
+  "right_rgb_topic": "/dualpiper/right_camera/color/image_raw",
+  "control_frequency": 10.0,
+  "exec_steps": 10,
+  "arm_speed_percent": 50.0,
+  "gripper_effort": 1.0,
+  "dry_run": true,
+  "max_runtime_s": 100.0,
+  "gripper_close_below_m": 0.0,
+  "rtc_blend_steps": 3
+}

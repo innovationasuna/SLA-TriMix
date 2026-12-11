@@ -66,6 +66,8 @@ The repository is a fork of two upstream projects, imported with `git subtree`, 
 | `scripts/collect.sh` | Multi-process collection of simulated episodes |
 | `scripts/convert_sim_to_qpos14.py`, `scripts/convert_real_to_qpos14.py` | Convert simulated / real data to the 14-D joint training format |
 | `docs/install.md`, `docs/collect.md` | Installation and data-collection notes (in Chinese) |
+| `tools/` | Working scripts around the pipeline: episode selection, placement plots, range building, motion audit, upload |
+| `real_robot/` | Deployment on our own Cobot Magic setup: inference servers, ROS 2 deployment node and the lab web UI (notes in Chinese) |
 
 Where our changes live inside `RoboSynChallenge/`:
 
